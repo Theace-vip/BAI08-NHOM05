@@ -1,0 +1,21 @@
+# NetBeans user settings
+nbproject/private/
+/nbproject/private/
+
+# Build output
+/build/
+/dist/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+
+# Assignment PDFs are reference material, not source
+BAI08-BTN-*.pdf
+
+# OS files
+Thumbs.db
+.DS_Store
