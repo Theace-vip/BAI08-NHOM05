@@ -1,0 +1,67 @@
+==================================================================
+ BAI08 - NHOM 05 - SENDER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh phat     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Kenh dieu khien: 239.255.5.4:5050 | Tra loi unicast: cong 5051
+ Ten nguon     : Sender@BangThong
+ TTL = 1 | Loopback = on | Phat lap thong bao ghim moi 10 giay
+ Ghi log CSV   : logs/TC10-sender-1recv.csv
+ Go noi dung thong bao de phat toi ca 3 kenh. Go /help de xem lenh.
+==================================================================
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #01
+[PHAT 22:05:11.271] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 1, kenh 2 seq 1, kenh 3 seq 1
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #02
+[PHAT 22:05:11.422] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 2, kenh 2 seq 2, kenh 3 seq 2
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #03
+[PHAT 22:05:11.573] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 3, kenh 2 seq 3, kenh 3 seq 3
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #04
+[PHAT 22:05:11.723] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 4, kenh 2 seq 4, kenh 3 seq 4
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #05
+[PHAT 22:05:11.874] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 5, kenh 2 seq 5, kenh 3 seq 5
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #06
+[PHAT 22:05:12.024] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 6, kenh 2 seq 6, kenh 3 seq 6
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #07
+[PHAT 22:05:12.174] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 7, kenh 2 seq 7, kenh 3 seq 7
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #08
+[PHAT 22:05:12.325] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 8, kenh 2 seq 8, kenh 3 seq 8
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #09
+[PHAT 22:05:12.476] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 9, kenh 2 seq 9, kenh 3 seq 9
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #10
+[PHAT 22:05:12.626] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 10, kenh 2 seq 10, kenh 3 seq 10
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #11
+[PHAT 22:05:12.777] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 11, kenh 2 seq 11, kenh 3 seq 11
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #12
+[PHAT 22:05:12.927] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 12, kenh 2 seq 12, kenh 3 seq 12
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #13
+[PHAT 22:05:13.078] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 13, kenh 2 seq 13, kenh 3 seq 13
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #14
+[PHAT 22:05:13.228] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 14, kenh 2 seq 14, kenh 3 seq 14
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #15
+[PHAT 22:05:13.379] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 15, kenh 2 seq 15, kenh 3 seq 15
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #16
+[PHAT 22:05:13.530] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 16, kenh 2 seq 16, kenh 3 seq 16
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #17
+[PHAT 22:05:13.680] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 17, kenh 2 seq 17, kenh 3 seq 17
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #18
+[PHAT 22:05:13.831] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 18, kenh 2 seq 18, kenh 3 seq 18
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #19
+[PHAT 22:05:13.981] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 19, kenh 2 seq 19, kenh 3 seq 19
+>>> TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA #20
+[PHAT 22:05:14.132] "TC10-Noi dung do bang thong: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..." | 136 byte/goi | kenh 1 seq 20, kenh 2 seq 20, kenh 3 seq 20
+>>> /status
+==== THONG KE SENDER (BAI08-NHOM05) ====
+ Ten nguon        : Sender@BangThong
+ sourceId         : 5333590531489054990
+ Card mang        : ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ TTL / loopback   : 1 / on
+ Thoi gian chay   : 5.1 giay
+ Thong bao ghim   : (khong co)
+ Kenh 1 (239.255.5.1): 20 goi | 2720 byte | seq cuoi = 20
+ Kenh 2 (239.255.5.2): 20 goi | 2720 byte | seq cuoi = 20
+ Kenh 3 (239.255.5.3): 20 goi | 2720 byte | seq cuoi = 20
+ Tong cong        : 60 goi | 8160 byte (payload UDP) | TB 12.833 kbit/s
+ messageId ke tiep: 21
+ DISCOVER         : nhan 0 yeu cau, da tra loi 0
+========================================
+>>> /quit
+[THOAT] Sender da dung.

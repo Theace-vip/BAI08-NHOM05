@@ -1,0 +1,13 @@
+send_ts_ms,channel,seq,message_id,pinned,bytes,content
+1798038234070,1,1,1,0,75,TC03-Thong bao truoc khi may C tham gia #1
+1798038234070,2,1,1,0,75,TC03-Thong bao truoc khi may C tham gia #1
+1798038234070,3,1,1,0,75,TC03-Thong bao truoc khi may C tham gia #1
+1798038234571,1,2,2,0,75,TC03-Thong bao truoc khi may C tham gia #2
+1798038234571,2,2,2,0,75,TC03-Thong bao truoc khi may C tham gia #2
+1798038234571,3,2,2,0,75,TC03-Thong bao truoc khi may C tham gia #2
+1798038235071,1,3,3,0,75,TC03-Thong bao truoc khi may C tham gia #3
+1798038235071,2,3,3,0,75,TC03-Thong bao truoc khi may C tham gia #3
+1798038235071,3,3,3,0,75,TC03-Thong bao truoc khi may C tham gia #3
+1798038237091,1,4,4,0,70,TC03-Thong bao sau khi may C tham gia
+1798038237091,2,4,4,0,70,TC03-Thong bao sau khi may C tham gia
+1798038237091,3,4,4,0,70,TC03-Thong bao sau khi may C tham gia

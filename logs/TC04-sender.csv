@@ -1,0 +1,7 @@
+send_ts_ms,channel,seq,message_id,pinned,bytes,content
+1798038241220,1,1,1,0,76,TC04-Thong bao hop le truoc khi gui goi sai
+1798038241220,2,1,1,0,76,TC04-Thong bao hop le truoc khi gui goi sai
+1798038241220,3,1,1,0,76,TC04-Thong bao hop le truoc khi gui goi sai
+1798038243950,1,2,2,0,74,TC04-Thong bao hop le sau khi gui goi sai
+1798038243950,2,2,2,0,74,TC04-Thong bao hop le sau khi gui goi sai
+1798038243950,3,2,2,0,74,TC04-Thong bao hop le sau khi gui goi sai

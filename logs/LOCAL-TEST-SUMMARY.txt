@@ -1,0 +1,51 @@
+BAI08-NHOM05 - Ket qua kiem thu cuc bo (1 may, nhieu tien trinh)
+Thoi diem: 2026-12-23 22:05:28
+Card mang: ethernet_32777 | IP gui multicast: 172.30.160.1
+Ket qua: 46/46 kiem tra PASS
+
+[PASS] TC01 | recvA chỉ nhận kênh [1, 2] | nhận=[1, 2], tổng 6 gói
+[PASS] TC01 | recvA nhận đủ seq 1..3 mỗi kênh đã chọn
+[PASS] TC01 | recvB chỉ nhận kênh [2, 3] | nhận=[2, 3], tổng 6 gói
+[PASS] TC01 | recvB nhận đủ seq 1..3 mỗi kênh đã chọn
+[PASS] TC01 | recvC chỉ nhận kênh [1, 3] | nhận=[1, 3], tổng 6 gói
+[PASS] TC01 | recvC nhận đủ seq 1..3 mỗi kênh đã chọn
+[PASS] TC02 | Trước khi rời: nhận kênh 1 và 2 | [(1, 1), (2, 1)]
+[PASS] TC02 | Sau khi rời kênh 2: chỉ nhận kênh 1 | [(1, 2)]
+[PASS] TC02 | Vào lại kênh 2: nhận kênh 1 (seq 3) và kênh 2 (seq 3) | [(1, 3), (2, 3)]
+[PASS] TC02 | Thông báo bắt đầu lại kênh 2 từ seq 3, bỏ lỡ 2 gói trước khi vào
+[PASS] TC02 | Có log ROI KENH 2 và VAO KENH 2
+[PASS] TC03 | Máy C chỉ nhận thông báo sau khi tham gia (seq 4) | [(1, 4, ' TC03-Thong bao sau khi may C tham gia'), (2, 4, ' TC03-Thong bao sau khi may C tham gia'), (3, 4, ' TC03-Thong bao sau khi may C tham gia')]
+[PASS] TC03 | Kênh 1: log bắt đầu từ seq 4, bỏ lỡ 3 gói
+[PASS] TC03 | Kênh 2: log bắt đầu từ seq 4, bỏ lỡ 3 gói
+[PASS] TC03 | Kênh 3: log bắt đầu từ seq 4, bỏ lỡ 3 gói
+[PASS] TC04 | Loại bỏ 2 gói sai nhận dạng (M030, XXXX) | thấy 2 dòng
+[PASS] TC04 | Loại bỏ 1 gói sai định dạng (M051 thiếu trường) | thấy 1 dòng
+[PASS] TC04 | Thống kê ghi sai nhan dang=2, sai dinh dang=1
+[PASS] TC04 | Hai thông báo hợp lệ vẫn nhận đủ, không tính nhầm gói mất
+[PASS] TC04 | CSV có WRONG_ID x2 và BAD_FORMAT x1 | ['OK', 'OK', 'OK', 'WRONG_ID', 'WRONG_ID', 'BAD_FORMAT', 'OK', 'OK', 'OK']
+[PASS] TC05 | Máy A chỉ hiển thị thông báo ghim 1 lần mỗi kênh | [(1, 1, ' [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026'), (2, 1, ' [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026'), (3, 1, ' [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026')]
+[PASS] TC05 | Bản phát lặp bị loại là gói trùng (3 dòng TRUNG) | 3 dòng
+[PASS] TC05 | Máy B vào sau vẫn nhận được thông báo ghim (3 kênh, seq 2) | [(1, 2, ' [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026'), (2, 2, ' [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026'), (3, 2, ' [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026')]
+[PASS] TC05 | Sau bản lặp, thông báo thường seq 3 nhận bình thường (A, B): không báo mất nhầm
+[PASS] TC06 | Receiver tìm thấy 2 nguồn phát | 2 dòng NGUON PHAT
+[PASS] TC06 | Mỗi nguồn có IP, cổng 5050, kênh 1,2,3 và tên riêng
+[PASS] TC06 | Sender ghi nhận đã trả lời DISCOVER bằng unicast
+[PASS] TC07 | Baseline TTL=1, loopback=on: nhận đủ 3 kênh | 3
+[PASS] TC07 | TTL=0: máy nhận cùng máy vẫn nhận 3 gói (TTL=0 chỉ loopback nội bộ) | thực tế nhận 3 gói
+[PASS] TC07 | Wireshark: gói TTL=1 có trên card mạng, gói TTL=0 KHÔNG ra card mạng | TTL thấy trên wire=['1'], 9 gói bắt được
+[PASS] TC07 | Loopback=off: máy nhận cùng máy VẪN nhận 3 gói (quan sát trên Windows) | thực tế nhận 3 gói
+[PASS] TC07 | Bật lại loopback=on, TTL=1: nhận lại bình thường | 3
+[PASS] TC07 | Sender ghi nhận đổi TTL 0, TTL 1, loopback on/off
+[PASS] TC07 | Cả 4 thông báo đều tới máy nhận nên không báo mất nhầm (mat=0)
+[PASS] TC08 | Bộ phát đã gửi 40 thông báo, bỏ gói theo tỉ lệ 15% | bo={1: 6, 2: 9, 3: 10}, nhan={1: 34, 2: 31, 3: 30}
+[PASS] TC08 | Receiver đếm đúng gói mất theo từng kênh (trừ gói cuối seq 40 không phát hiện được) | bo={1: 6, 2: 9, 3: 10}, phat hien mat={1: 5, 2: 9, 3: 9}, nhan={1: 34, 2: 31, 3: 30}, ti le bo thuc te 20.8%
+[PASS] TC08 | Có log MAT GOI với khoảng seq bị thiếu, tổng đúng số gói đã phát hiện mất | tong thieu=23 goi
+[PASS] TC09 | Card mạng sai: báo lỗi rõ ràng và thoát mã 1 | exit=1
+[PASS] TC09 | Nhập kênh sai (9): báo lỗi, không thoát
+[PASS] TC09 | Nhận được thông báo trước khi Sender bị kill | 2
+[PASS] TC09 | Sau khi Sender chết đột ngột, Receiver vẫn chạy và trả lời /list
+[PASS] TC09 | Sender mới (sourceId mới, seq từ 1) được nhận, không báo mất nhầm
+[PASS] TC10 | 1 máy nhận: 20 thông báo -> 60 gói, mỗi gói 136 byte | 60 goi, 8160 byte (ky vong 8160)
+[PASS] TC10 | 3 máy nhận: Sender vẫn chỉ gửi 60 gói, cùng số byte (multicast gửi 1 lần) | 60 goi, 8160 byte
+[PASS] TC10 | Máy nhận 1: nhận đủ 20 gói mỗi kênh
+[PASS] TC10 | Cả 3 máy nhận đều nhận đủ 60 gói | [60, 60, 60]

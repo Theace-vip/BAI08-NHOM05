@@ -1,0 +1,4 @@
+recv_ts_ms,channel,source_ip,seq,message_id,pinned,status,content
+1798038237092,1,172.30.160.1,4,4,0,OK,TC03-Thong bao sau khi may C tham gia
+1798038237125,2,172.30.160.1,4,4,0,OK,TC03-Thong bao sau khi may C tham gia
+1798038237126,3,172.30.160.1,4,4,0,OK,TC03-Thong bao sau khi may C tham gia

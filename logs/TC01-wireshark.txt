@@ -1,0 +1,20 @@
+    1   0.000000 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Join group 239.255.5.1 for any sources
+    2   0.055624 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Join group 239.255.5.2 for any sources
+    3   0.405874 172.30.160.1 → 224.0.0.22   IGMPv3 62 Membership Report / Join group 239.255.5.1 for any sources / Join group 239.255.5.2 for any sources
+    4   1.375340 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Join group 239.255.5.3 for any sources
+    5   1.424703 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Join group 239.255.5.3 for any sources
+    6   3.137940 172.30.160.1 → 239.255.5.1  UDP 125 53212 → 5050 Len=83
+    7   3.139403 172.30.160.1 → 239.255.5.2  UDP 125 53212 → 5050 Len=83
+    8   3.140223 172.30.160.1 → 239.255.5.3  UDP 125 53212 → 5050 Len=83
+    9   3.937396 172.30.160.1 → 239.255.5.1  UDP 113 53212 → 5050 Len=71
+   10   3.939323 172.30.160.1 → 239.255.5.2  UDP 113 53212 → 5050 Len=71
+   11   3.940538 172.30.160.1 → 239.255.5.3  UDP 113 53212 → 5050 Len=71
+   12   4.737570 172.30.160.1 → 239.255.5.1  UDP 128 53212 → 5050 Len=86
+   13   4.738796 172.30.160.1 → 239.255.5.2  UDP 128 53212 → 5050 Len=86
+   14   4.739854 172.30.160.1 → 239.255.5.3  UDP 128 53212 → 5050 Len=86
+   15   7.241159 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Leave group 239.255.5.4
+   16   7.418649 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Leave group 239.255.5.4
+   17   8.040150 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Leave group 239.255.5.2
+   18   8.409824 172.30.160.1 → 224.0.0.22   IGMPv3 54 Membership Report / Leave group 239.255.5.2
+   19   8.440499 172.30.160.1 → 224.0.0.22   IGMPv3 62 Membership Report / Leave group 239.255.5.1 / Leave group 239.255.5.3
+   20   8.906246 172.30.160.1 → 224.0.0.22   IGMPv3 62 Membership Report / Leave group 239.255.5.1 / Leave group 239.255.5.3

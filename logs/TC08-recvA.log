@@ -1,0 +1,139 @@
+==================================================================
+ BAI08 - NHOM 05 - RECEIVER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh nghe     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Cong unicast  : 5051 (nhan DISCOVER_REPLY)
+ Ghi log CSV   : logs/TC08-recvA.csv
+ Trang thai    : chua vao kenh nao. Go /join 1 2 de nghe kenh 1 va 2.
+ Go /help de xem lenh.
+==================================================================
+>>> /join 1 2 3
+[VAO KENH 22:04:54.365] Kenh 1 (239.255.5.1:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:04:54.421] Kenh 2 (239.255.5.2:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:04:54.421] Kenh 3 (239.255.5.3:5050) tren card ethernet_32777 -> DANG NGHE
+[22:04:55.082] [Kenh 1] [Nguon 172.30.160.1] [Seq 1] Thong bao kiem thu mat goi (Nhom 05) #1
+[22:04:55.109] [Kenh 2] [Nguon 172.30.160.1] [Seq 1] Thong bao kiem thu mat goi (Nhom 05) #1
+[22:04:55.109] [Kenh 3] [Nguon 172.30.160.1] [Seq 1] Thong bao kiem thu mat goi (Nhom 05) #1
+[22:04:55.182] [Kenh 1] [Nguon 172.30.160.1] [Seq 2] Thong bao kiem thu mat goi (Nhom 05) #2
+[22:04:55.184] [Kenh 2] [Nguon 172.30.160.1] [Seq 2] Thong bao kiem thu mat goi (Nhom 05) #2
+[22:04:55.284] [Kenh 1] [Nguon 172.30.160.1] [Seq 3] Thong bao kiem thu mat goi (Nhom 05) #3
+[22:04:55.285] [Kenh 2] [Nguon 172.30.160.1] [Seq 3] Thong bao kiem thu mat goi (Nhom 05) #3
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 2..2 (1 goi)
+[22:04:55.285] [Kenh 3] [Nguon 172.30.160.1] [Seq 3] Thong bao kiem thu mat goi (Nhom 05) #3
+[22:04:55.386] [Kenh 1] [Nguon 172.30.160.1] [Seq 4] Thong bao kiem thu mat goi (Nhom 05) #4
+[22:04:55.391] [Kenh 3] [Nguon 172.30.160.1] [Seq 4] Thong bao kiem thu mat goi (Nhom 05) #4
+[22:04:55.488] [Kenh 1] [Nguon 172.30.160.1] [Seq 5] Thong bao kiem thu mat goi (Nhom 05) #5
+[MAT GOI] Kenh 2 | Nguon 172.30.160.1 | thieu seq 4..4 (1 goi)
+[22:04:55.488] [Kenh 2] [Nguon 172.30.160.1] [Seq 5] Thong bao kiem thu mat goi (Nhom 05) #5
+[22:04:55.489] [Kenh 3] [Nguon 172.30.160.1] [Seq 5] Thong bao kiem thu mat goi (Nhom 05) #5
+[22:04:55.589] [Kenh 2] [Nguon 172.30.160.1] [Seq 6] Thong bao kiem thu mat goi (Nhom 05) #6
+[22:04:55.590] [Kenh 3] [Nguon 172.30.160.1] [Seq 6] Thong bao kiem thu mat goi (Nhom 05) #6
+[MAT GOI] Kenh 1 | Nguon 172.30.160.1 | thieu seq 6..6 (1 goi)
+[22:04:55.691] [Kenh 1] [Nguon 172.30.160.1] [Seq 7] Thong bao kiem thu mat goi (Nhom 05) #7
+[22:04:55.692] [Kenh 2] [Nguon 172.30.160.1] [Seq 7] Thong bao kiem thu mat goi (Nhom 05) #7
+[22:04:55.692] [Kenh 3] [Nguon 172.30.160.1] [Seq 7] Thong bao kiem thu mat goi (Nhom 05) #7
+[22:04:55.792] [Kenh 1] [Nguon 172.30.160.1] [Seq 8] Thong bao kiem thu mat goi (Nhom 05) #8
+[22:04:55.793] [Kenh 3] [Nguon 172.30.160.1] [Seq 8] Thong bao kiem thu mat goi (Nhom 05) #8
+[22:04:55.893] [Kenh 3] [Nguon 172.30.160.1] [Seq 9] Thong bao kiem thu mat goi (Nhom 05) #9
+[MAT GOI] Kenh 1 | Nguon 172.30.160.1 | thieu seq 9..9 (1 goi)
+[22:04:55.994] [Kenh 1] [Nguon 172.30.160.1] [Seq 10] Thong bao kiem thu mat goi (Nhom 05) #10
+[MAT GOI] Kenh 2 | Nguon 172.30.160.1 | thieu seq 8..9 (2 goi)
+[22:04:55.995] [Kenh 2] [Nguon 172.30.160.1] [Seq 10] Thong bao kiem thu mat goi (Nhom 05) #10
+[22:04:55.996] [Kenh 3] [Nguon 172.30.160.1] [Seq 10] Thong bao kiem thu mat goi (Nhom 05) #10
+[22:04:56.096] [Kenh 1] [Nguon 172.30.160.1] [Seq 11] Thong bao kiem thu mat goi (Nhom 05) #11
+[22:04:56.097] [Kenh 2] [Nguon 172.30.160.1] [Seq 11] Thong bao kiem thu mat goi (Nhom 05) #11
+[22:04:56.098] [Kenh 3] [Nguon 172.30.160.1] [Seq 11] Thong bao kiem thu mat goi (Nhom 05) #11
+[22:04:56.198] [Kenh 1] [Nguon 172.30.160.1] [Seq 12] Thong bao kiem thu mat goi (Nhom 05) #12
+[22:04:56.199] [Kenh 2] [Nguon 172.30.160.1] [Seq 12] Thong bao kiem thu mat goi (Nhom 05) #12
+[22:04:56.199] [Kenh 3] [Nguon 172.30.160.1] [Seq 12] Thong bao kiem thu mat goi (Nhom 05) #12
+[22:04:56.299] [Kenh 1] [Nguon 172.30.160.1] [Seq 13] Thong bao kiem thu mat goi (Nhom 05) #13
+[22:04:56.300] [Kenh 2] [Nguon 172.30.160.1] [Seq 13] Thong bao kiem thu mat goi (Nhom 05) #13
+[22:04:56.300] [Kenh 3] [Nguon 172.30.160.1] [Seq 13] Thong bao kiem thu mat goi (Nhom 05) #13
+[22:04:56.401] [Kenh 1] [Nguon 172.30.160.1] [Seq 14] Thong bao kiem thu mat goi (Nhom 05) #14
+[22:04:56.402] [Kenh 2] [Nguon 172.30.160.1] [Seq 14] Thong bao kiem thu mat goi (Nhom 05) #14
+[22:04:56.402] [Kenh 3] [Nguon 172.30.160.1] [Seq 14] Thong bao kiem thu mat goi (Nhom 05) #14
+[22:04:56.503] [Kenh 1] [Nguon 172.30.160.1] [Seq 15] Thong bao kiem thu mat goi (Nhom 05) #15
+[22:04:56.604] [Kenh 1] [Nguon 172.30.160.1] [Seq 16] Thong bao kiem thu mat goi (Nhom 05) #16
+[MAT GOI] Kenh 2 | Nguon 172.30.160.1 | thieu seq 15..15 (1 goi)
+[22:04:56.604] [Kenh 2] [Nguon 172.30.160.1] [Seq 16] Thong bao kiem thu mat goi (Nhom 05) #16
+[22:04:56.706] [Kenh 1] [Nguon 172.30.160.1] [Seq 17] Thong bao kiem thu mat goi (Nhom 05) #17
+[22:04:56.706] [Kenh 2] [Nguon 172.30.160.1] [Seq 17] Thong bao kiem thu mat goi (Nhom 05) #17
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 15..16 (2 goi)
+[22:04:56.707] [Kenh 3] [Nguon 172.30.160.1] [Seq 17] Thong bao kiem thu mat goi (Nhom 05) #17
+[22:04:56.807] [Kenh 1] [Nguon 172.30.160.1] [Seq 18] Thong bao kiem thu mat goi (Nhom 05) #18
+[22:04:56.807] [Kenh 2] [Nguon 172.30.160.1] [Seq 18] Thong bao kiem thu mat goi (Nhom 05) #18
+[22:04:56.808] [Kenh 3] [Nguon 172.30.160.1] [Seq 18] Thong bao kiem thu mat goi (Nhom 05) #18
+[22:04:56.908] [Kenh 1] [Nguon 172.30.160.1] [Seq 19] Thong bao kiem thu mat goi (Nhom 05) #19
+[22:04:56.909] [Kenh 2] [Nguon 172.30.160.1] [Seq 19] Thong bao kiem thu mat goi (Nhom 05) #19
+[22:04:57.010] [Kenh 1] [Nguon 172.30.160.1] [Seq 20] Thong bao kiem thu mat goi (Nhom 05) #20
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 19..19 (1 goi)
+[22:04:57.010] [Kenh 3] [Nguon 172.30.160.1] [Seq 20] Thong bao kiem thu mat goi (Nhom 05) #20
+[22:04:57.111] [Kenh 1] [Nguon 172.30.160.1] [Seq 21] Thong bao kiem thu mat goi (Nhom 05) #21
+[22:04:57.111] [Kenh 3] [Nguon 172.30.160.1] [Seq 21] Thong bao kiem thu mat goi (Nhom 05) #21
+[22:04:57.211] [Kenh 1] [Nguon 172.30.160.1] [Seq 22] Thong bao kiem thu mat goi (Nhom 05) #22
+[MAT GOI] Kenh 2 | Nguon 172.30.160.1 | thieu seq 20..21 (2 goi)
+[22:04:57.213] [Kenh 2] [Nguon 172.30.160.1] [Seq 22] Thong bao kiem thu mat goi (Nhom 05) #22
+[22:04:57.313] [Kenh 2] [Nguon 172.30.160.1] [Seq 23] Thong bao kiem thu mat goi (Nhom 05) #23
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 22..22 (1 goi)
+[22:04:57.313] [Kenh 3] [Nguon 172.30.160.1] [Seq 23] Thong bao kiem thu mat goi (Nhom 05) #23
+[MAT GOI] Kenh 1 | Nguon 172.30.160.1 | thieu seq 23..23 (1 goi)
+[22:04:57.414] [Kenh 1] [Nguon 172.30.160.1] [Seq 24] Thong bao kiem thu mat goi (Nhom 05) #24
+[22:04:57.414] [Kenh 2] [Nguon 172.30.160.1] [Seq 24] Thong bao kiem thu mat goi (Nhom 05) #24
+[22:04:57.414] [Kenh 3] [Nguon 172.30.160.1] [Seq 24] Thong bao kiem thu mat goi (Nhom 05) #24
+[22:04:57.516] [Kenh 1] [Nguon 172.30.160.1] [Seq 25] Thong bao kiem thu mat goi (Nhom 05) #25
+[22:04:57.516] [Kenh 2] [Nguon 172.30.160.1] [Seq 25] Thong bao kiem thu mat goi (Nhom 05) #25
+[22:04:57.516] [Kenh 3] [Nguon 172.30.160.1] [Seq 25] Thong bao kiem thu mat goi (Nhom 05) #25
+[22:04:57.617] [Kenh 1] [Nguon 172.30.160.1] [Seq 26] Thong bao kiem thu mat goi (Nhom 05) #26
+[22:04:57.617] [Kenh 2] [Nguon 172.30.160.1] [Seq 26] Thong bao kiem thu mat goi (Nhom 05) #26
+[22:04:57.718] [Kenh 1] [Nguon 172.30.160.1] [Seq 27] Thong bao kiem thu mat goi (Nhom 05) #27
+[22:04:57.718] [Kenh 2] [Nguon 172.30.160.1] [Seq 27] Thong bao kiem thu mat goi (Nhom 05) #27
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 26..26 (1 goi)
+[22:04:57.718] [Kenh 3] [Nguon 172.30.160.1] [Seq 27] Thong bao kiem thu mat goi (Nhom 05) #27
+[22:04:57.819] [Kenh 2] [Nguon 172.30.160.1] [Seq 28] Thong bao kiem thu mat goi (Nhom 05) #28
+[MAT GOI] Kenh 1 | Nguon 172.30.160.1 | thieu seq 28..28 (1 goi)
+[22:04:57.920] [Kenh 1] [Nguon 172.30.160.1] [Seq 29] Thong bao kiem thu mat goi (Nhom 05) #29
+[22:04:57.921] [Kenh 2] [Nguon 172.30.160.1] [Seq 29] Thong bao kiem thu mat goi (Nhom 05) #29
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 28..28 (1 goi)
+[22:04:57.921] [Kenh 3] [Nguon 172.30.160.1] [Seq 29] Thong bao kiem thu mat goi (Nhom 05) #29
+[22:04:58.022] [Kenh 1] [Nguon 172.30.160.1] [Seq 30] Thong bao kiem thu mat goi (Nhom 05) #30
+[22:04:58.023] [Kenh 2] [Nguon 172.30.160.1] [Seq 30] Thong bao kiem thu mat goi (Nhom 05) #30
+[22:04:58.023] [Kenh 3] [Nguon 172.30.160.1] [Seq 30] Thong bao kiem thu mat goi (Nhom 05) #30
+[22:04:58.123] [Kenh 1] [Nguon 172.30.160.1] [Seq 31] Thong bao kiem thu mat goi (Nhom 05) #31
+[22:04:58.124] [Kenh 2] [Nguon 172.30.160.1] [Seq 31] Thong bao kiem thu mat goi (Nhom 05) #31
+[22:04:58.124] [Kenh 3] [Nguon 172.30.160.1] [Seq 31] Thong bao kiem thu mat goi (Nhom 05) #31
+[22:04:58.225] [Kenh 3] [Nguon 172.30.160.1] [Seq 32] Thong bao kiem thu mat goi (Nhom 05) #32
+[MAT GOI] Kenh 1 | Nguon 172.30.160.1 | thieu seq 32..32 (1 goi)
+[22:04:58.326] [Kenh 1] [Nguon 172.30.160.1] [Seq 33] Thong bao kiem thu mat goi (Nhom 05) #33
+[MAT GOI] Kenh 2 | Nguon 172.30.160.1 | thieu seq 32..32 (1 goi)
+[22:04:58.327] [Kenh 2] [Nguon 172.30.160.1] [Seq 33] Thong bao kiem thu mat goi (Nhom 05) #33
+[22:04:58.428] [Kenh 1] [Nguon 172.30.160.1] [Seq 34] Thong bao kiem thu mat goi (Nhom 05) #34
+[22:04:58.428] [Kenh 2] [Nguon 172.30.160.1] [Seq 34] Thong bao kiem thu mat goi (Nhom 05) #34
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 33..33 (1 goi)
+[22:04:58.428] [Kenh 3] [Nguon 172.30.160.1] [Seq 34] Thong bao kiem thu mat goi (Nhom 05) #34
+[22:04:58.529] [Kenh 1] [Nguon 172.30.160.1] [Seq 35] Thong bao kiem thu mat goi (Nhom 05) #35
+[22:04:58.529] [Kenh 2] [Nguon 172.30.160.1] [Seq 35] Thong bao kiem thu mat goi (Nhom 05) #35
+[22:04:58.530] [Kenh 3] [Nguon 172.30.160.1] [Seq 35] Thong bao kiem thu mat goi (Nhom 05) #35
+[22:04:58.631] [Kenh 1] [Nguon 172.30.160.1] [Seq 36] Thong bao kiem thu mat goi (Nhom 05) #36
+[22:04:58.632] [Kenh 2] [Nguon 172.30.160.1] [Seq 36] Thong bao kiem thu mat goi (Nhom 05) #36
+[22:04:58.732] [Kenh 1] [Nguon 172.30.160.1] [Seq 37] Thong bao kiem thu mat goi (Nhom 05) #37
+[MAT GOI] Kenh 3 | Nguon 172.30.160.1 | thieu seq 36..36 (1 goi)
+[22:04:58.733] [Kenh 3] [Nguon 172.30.160.1] [Seq 37] Thong bao kiem thu mat goi (Nhom 05) #37
+[22:04:58.834] [Kenh 1] [Nguon 172.30.160.1] [Seq 38] Thong bao kiem thu mat goi (Nhom 05) #38
+[22:04:58.834] [Kenh 3] [Nguon 172.30.160.1] [Seq 38] Thong bao kiem thu mat goi (Nhom 05) #38
+[22:04:58.935] [Kenh 1] [Nguon 172.30.160.1] [Seq 39] Thong bao kiem thu mat goi (Nhom 05) #39
+[MAT GOI] Kenh 2 | Nguon 172.30.160.1 | thieu seq 37..38 (2 goi)
+[22:04:58.936] [Kenh 2] [Nguon 172.30.160.1] [Seq 39] Thong bao kiem thu mat goi (Nhom 05) #39
+[22:04:58.937] [Kenh 3] [Nguon 172.30.160.1] [Seq 39] Thong bao kiem thu mat goi (Nhom 05) #39
+[22:04:59.037] [Kenh 2] [Nguon 172.30.160.1] [Seq 40] Thong bao kiem thu mat goi (Nhom 05) #40
+>>> /list
+==== TRANG THAI RECEIVER (BAI08-NHOM05) ====
+ Card mang : ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Cong      : multicast 5050 | unicast 5051 | thoi gian chay 7.0 giay
+ Kenh  Trang thai   Nhan   Mat  Trung  Tre  Seq cuoi  Nguon gan nhat   Noi dung gan nhat
+  1    DANG NGHE      34      5      0     0       39  172.30.160.1     "Thong bao kiem thu mat goi (Nhom 05) #39"
+  2    DANG NGHE      31      9      0     0       40  172.30.160.1     "Thong bao kiem thu mat goi (Nhom 05) #40"
+  3    DANG NGHE      30      9      0     0       39  172.30.160.1     "Thong bao kiem thu mat goi (Nhom 05) #39"
+ Tong: nhan=95, mat=23 (ti le mat 19.5%), trung=0, den muon=0, sai nhan dang=0, sai dinh dang=0, bo qua chua vao kenh=0
+============================================
+>>> /quit
+[THOAT] Receiver da dung.

@@ -1,0 +1,20 @@
+==================================================================
+ BAI08 - NHOM 05 - SENDER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh phat     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Kenh dieu khien: 239.255.5.4:5050 | Tra loi unicast: cong 5051
+ Ten nguon     : Sender@May-A
+ TTL = 1 | Loopback = on | Phat lap thong bao ghim moi 10 giay
+ Ghi log CSV   : logs/TC03-sender.csv
+ Go noi dung thong bao de phat toi ca 3 kenh. Go /help de xem lenh.
+==================================================================
+>>> TC03-Thong bao truoc khi may C tham gia #1
+[PHAT 22:03:54.070] "TC03-Thong bao truoc khi may C tham gia #1" | 75 byte/goi | kenh 1 seq 1, kenh 2 seq 1, kenh 3 seq 1
+>>> TC03-Thong bao truoc khi may C tham gia #2
+[PHAT 22:03:54.571] "TC03-Thong bao truoc khi may C tham gia #2" | 75 byte/goi | kenh 1 seq 2, kenh 2 seq 2, kenh 3 seq 2
+>>> TC03-Thong bao truoc khi may C tham gia #3
+[PHAT 22:03:55.071] "TC03-Thong bao truoc khi may C tham gia #3" | 75 byte/goi | kenh 1 seq 3, kenh 2 seq 3, kenh 3 seq 3
+>>> TC03-Thong bao sau khi may C tham gia
+[PHAT 22:03:57.091] "TC03-Thong bao sau khi may C tham gia" | 70 byte/goi | kenh 1 seq 4, kenh 2 seq 4, kenh 3 seq 4
+>>> /quit
+[THOAT] Sender da dung.

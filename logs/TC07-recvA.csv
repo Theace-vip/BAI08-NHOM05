@@ -1,0 +1,13 @@
+recv_ts_ms,channel,source_ip,seq,message_id,pinned,status,content
+1798038278790,1,172.30.160.1,1,1,0,OK,TC07-Baseline TTL=1 loopback=on
+1798038278824,2,172.30.160.1,1,1,0,OK,TC07-Baseline TTL=1 loopback=on
+1798038278824,3,172.30.160.1,1,1,0,OK,TC07-Baseline TTL=1 loopback=on
+1798038279888,1,172.30.160.1,2,2,0,OK,TC07-TTL=0 loopback=on
+1798038279888,2,172.30.160.1,2,2,0,OK,TC07-TTL=0 loopback=on
+1798038279889,3,172.30.160.1,2,2,0,OK,TC07-TTL=0 loopback=on
+1798038281388,1,172.30.160.1,3,3,0,OK,TC07-TTL=1 loopback=off
+1798038281388,2,172.30.160.1,3,3,0,OK,TC07-TTL=1 loopback=off
+1798038281390,3,172.30.160.1,3,3,0,OK,TC07-TTL=1 loopback=off
+1798038282590,1,172.30.160.1,4,4,0,OK,TC07-TTL=1 loopback=on tro lai
+1798038282594,2,172.30.160.1,4,4,0,OK,TC07-TTL=1 loopback=on tro lai
+1798038282595,3,172.30.160.1,4,4,0,OK,TC07-TTL=1 loopback=on tro lai

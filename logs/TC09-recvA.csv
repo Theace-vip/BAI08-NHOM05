@@ -1,0 +1,5 @@
+recv_ts_ms,channel,source_ip,seq,message_id,pinned,status,content
+1798038303908,1,172.30.160.1,1,1,0,OK,TC09-Truoc khi sender bi kill
+1798038303941,2,172.30.160.1,1,1,0,OK,TC09-Truoc khi sender bi kill
+1798038307133,1,172.30.160.1,1,1,0,OK,TC09-Sender moi sau khi sender cu bi kill
+1798038307134,2,172.30.160.1,1,1,0,OK,TC09-Sender moi sau khi sender cu bi kill

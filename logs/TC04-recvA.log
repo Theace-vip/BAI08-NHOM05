@@ -1,0 +1,34 @@
+==================================================================
+ BAI08 - NHOM 05 - RECEIVER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh nghe     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Cong unicast  : 5051 (nhan DISCOVER_REPLY)
+ Ghi log CSV   : logs/TC04-recvA.csv
+ Trang thai    : chua vao kenh nao. Go /join 1 2 de nghe kenh 1 va 2.
+ Go /help de xem lenh.
+==================================================================
+>>> /join 1 2 3
+[VAO KENH 22:04:00.723] Kenh 1 (239.255.5.1:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:04:00.776] Kenh 2 (239.255.5.2:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:04:00.776] Kenh 3 (239.255.5.3:5050) tren card ethernet_32777 -> DANG NGHE
+[22:04:01.223] [Kenh 1] [Nguon 172.30.160.1] [Seq 1] TC04-Thong bao hop le truoc khi gui goi sai
+[22:04:01.258] [Kenh 2] [Nguon 172.30.160.1] [Seq 1] TC04-Thong bao hop le truoc khi gui goi sai
+[22:04:01.260] [Kenh 3] [Nguon 172.30.160.1] [Seq 1] TC04-Thong bao hop le truoc khi gui goi sai
+[SAI NHAN DANG MULTICAST] Tu 172.30.160.1:56291 | 28 byte | du lieu: "M030...sai nhan dang nho..." -> DA LOAI BO
+[SAI NHAN DANG MULTICAST] Tu 172.30.160.1:56291 | 15 byte | du lieu: "XXXXrac du lieu" -> DA LOAI BO
+[SAI DINH DANG] Tu 172.30.160.1:56291 | Goi ANNOUNCE thieu truong: 10 byte -> DA LOAI BO
+[22:04:03.951] [Kenh 1] [Nguon 172.30.160.1] [Seq 2] TC04-Thong bao hop le sau khi gui goi sai
+[22:04:03.953] [Kenh 2] [Nguon 172.30.160.1] [Seq 2] TC04-Thong bao hop le sau khi gui goi sai
+[22:04:03.954] [Kenh 3] [Nguon 172.30.160.1] [Seq 2] TC04-Thong bao hop le sau khi gui goi sai
+>>> /list
+==== TRANG THAI RECEIVER (BAI08-NHOM05) ====
+ Card mang : ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Cong      : multicast 5050 | unicast 5051 | thoi gian chay 5.2 giay
+ Kenh  Trang thai   Nhan   Mat  Trung  Tre  Seq cuoi  Nguon gan nhat   Noi dung gan nhat
+  1    DANG NGHE       2      0      0     0        2  172.30.160.1     "TC04-Thong bao hop le sau khi gui goi sa..."
+  2    DANG NGHE       2      0      0     0        2  172.30.160.1     "TC04-Thong bao hop le sau khi gui goi sa..."
+  3    DANG NGHE       2      0      0     0        2  172.30.160.1     "TC04-Thong bao hop le sau khi gui goi sa..."
+ Tong: nhan=6, mat=0 (ti le mat 0.0%), trung=0, den muon=0, sai nhan dang=2, sai dinh dang=1, bo qua chua vao kenh=0
+============================================
+>>> /quit
+[THOAT] Receiver da dung.

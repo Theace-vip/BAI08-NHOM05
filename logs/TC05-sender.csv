@@ -1,0 +1,10 @@
+send_ts_ms,channel,seq,message_id,pinned,bytes,content
+1798038248092,1,1,1,1,86,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038248092,2,1,1,1,86,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038248092,3,1,1,1,86,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038258099,1,2,1,1,86,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038258099,2,2,1,1,86,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038258099,3,2,1,1,86,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038259388,1,3,2,0,63,TC05-Thong bao thuong sau ghim
+1798038259388,2,3,2,0,63,TC05-Thong bao thuong sau ghim
+1798038259388,3,3,2,0,63,TC05-Thong bao thuong sau ghim

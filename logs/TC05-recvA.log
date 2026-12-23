@@ -1,0 +1,34 @@
+==================================================================
+ BAI08 - NHOM 05 - RECEIVER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh nghe     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Cong unicast  : 5051 (nhan DISCOVER_REPLY)
+ Ghi log CSV   : logs/TC05-recvA.csv
+ Trang thai    : chua vao kenh nao. Go /join 1 2 de nghe kenh 1 va 2.
+ Go /help de xem lenh.
+==================================================================
+>>> /join 1 2 3
+[VAO KENH 22:04:07.591] Kenh 1 (239.255.5.1:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:04:07.644] Kenh 2 (239.255.5.2:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:04:07.644] Kenh 3 (239.255.5.3:5050) tren card ethernet_32777 -> DANG NGHE
+[22:04:08.096] [Kenh 1] [Nguon 172.30.160.1] [Seq 1] [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+[22:04:08.128] [Kenh 2] [Nguon 172.30.160.1] [Seq 1] [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+[22:04:08.129] [Kenh 3] [Nguon 172.30.160.1] [Seq 1] [GHIM] TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+[TRUNG] Kenh 1 | Nguon 172.30.160.1 | seq 2 | msgId 1 -> BO QUA (da hien thi truoc do)
+[TRUNG] Kenh 2 | Nguon 172.30.160.1 | seq 2 | msgId 1 -> BO QUA (da hien thi truoc do)
+[TRUNG] Kenh 3 | Nguon 172.30.160.1 | seq 2 | msgId 1 -> BO QUA (da hien thi truoc do)
+[22:04:19.389] [Kenh 1] [Nguon 172.30.160.1] [Seq 3] TC05-Thong bao thuong sau ghim
+[22:04:19.390] [Kenh 2] [Nguon 172.30.160.1] [Seq 3] TC05-Thong bao thuong sau ghim
+[22:04:19.394] [Kenh 3] [Nguon 172.30.160.1] [Seq 3] TC05-Thong bao thuong sau ghim
+>>> /list
+==== TRANG THAI RECEIVER (BAI08-NHOM05) ====
+ Card mang : ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Cong      : multicast 5050 | unicast 5051 | thoi gian chay 13.8 giay
+ Kenh  Trang thai   Nhan   Mat  Trung  Tre  Seq cuoi  Nguon gan nhat   Noi dung gan nhat
+  1    DANG NGHE       2      0      1     0        3  172.30.160.1     "TC05-Thong bao thuong sau ghim"
+  2    DANG NGHE       2      0      1     0        3  172.30.160.1     "TC05-Thong bao thuong sau ghim"
+  3    DANG NGHE       2      0      1     0        3  172.30.160.1     "TC05-Thong bao thuong sau ghim"
+ Tong: nhan=6, mat=0 (ti le mat 0.0%), trung=3, den muon=0, sai nhan dang=0, sai dinh dang=0, bo qua chua vao kenh=0
+============================================
+>>> /quit
+[THOAT] Receiver da dung.

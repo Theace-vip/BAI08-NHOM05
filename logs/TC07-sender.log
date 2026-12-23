@@ -1,0 +1,43 @@
+==================================================================
+ BAI08 - NHOM 05 - SENDER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh phat     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Kenh dieu khien: 239.255.5.4:5050 | Tra loi unicast: cong 5051
+ Ten nguon     : Sender@May-A
+ TTL = 1 | Loopback = on | Phat lap thong bao ghim moi 10 giay
+ Ghi log CSV   : logs/TC07-sender.csv
+ Go noi dung thong bao de phat toi ca 3 kenh. Go /help de xem lenh.
+==================================================================
+>>> TC07-Baseline TTL=1 loopback=on
+[PHAT 22:04:38.787] "TC07-Baseline TTL=1 loopback=on" | 64 byte/goi | kenh 1 seq 1, kenh 2 seq 1, kenh 3 seq 1
+>>> /ttl 0
+[TTL] Da dat TTL = 0 cho socket gui multicast.
+>>> TC07-TTL=0 loopback=on
+[PHAT 22:04:39.887] "TC07-TTL=0 loopback=on" | 55 byte/goi | kenh 1 seq 2, kenh 2 seq 2, kenh 3 seq 2
+>>> /ttl 1
+[TTL] Da dat TTL = 1 cho socket gui multicast.
+>>> /loopback off
+[LOOPBACK] Da bat/tat loopback multicast: off
+>>> TC07-TTL=1 loopback=off
+[PHAT 22:04:41.388] "TC07-TTL=1 loopback=off" | 56 byte/goi | kenh 1 seq 3, kenh 2 seq 3, kenh 3 seq 3
+>>> /loopback on
+[LOOPBACK] Da bat/tat loopback multicast: on
+>>> TC07-TTL=1 loopback=on tro lai
+[PHAT 22:04:42.589] "TC07-TTL=1 loopback=on tro lai" | 63 byte/goi | kenh 1 seq 4, kenh 2 seq 4, kenh 3 seq 4
+>>> /status
+==== THONG KE SENDER (BAI08-NHOM05) ====
+ Ten nguon        : Sender@May-A
+ sourceId         : -8548296590913616877
+ Card mang        : ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ TTL / loopback   : 1 / on
+ Thoi gian chay   : 6.2 giay
+ Thong bao ghim   : (khong co)
+ Kenh 1 (239.255.5.1): 4 goi | 238 byte | seq cuoi = 4
+ Kenh 2 (239.255.5.2): 4 goi | 238 byte | seq cuoi = 4
+ Kenh 3 (239.255.5.3): 4 goi | 238 byte | seq cuoi = 4
+ Tong cong        : 12 goi | 714 byte (payload UDP) | TB 0.915 kbit/s
+ messageId ke tiep: 5
+ DISCOVER         : nhan 0 yeu cau, da tra loi 0
+========================================
+>>> /quit
+[THOAT] Sender da dung.

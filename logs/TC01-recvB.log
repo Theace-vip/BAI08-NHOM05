@@ -1,0 +1,30 @@
+==================================================================
+ BAI08 - NHOM 05 - RECEIVER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh nghe     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Cong unicast  : 53214 (cong 5051 dang ban, dung cong tam)
+ Ghi log CSV   : logs/TC01-recvB.csv
+ Trang thai    : chua vao kenh nao. Go /join 1 2 de nghe kenh 1 va 2.
+ Go /help de xem lenh.
+==================================================================
+>>> /join 2 3
+[VAO KENH 22:03:31.719] Kenh 2 (239.255.5.2:5050) tren card ethernet_32777 -> DANG NGHE
+[VAO KENH 22:03:31.774] Kenh 3 (239.255.5.3:5050) tren card ethernet_32777 -> DANG NGHE
+[22:03:33.539] [Kenh 2] [Nguon 172.30.160.1] [Seq 1] TC01-Thong bao 1: Lich thi cuoi ky ngay 30/12/2026
+[22:03:33.565] [Kenh 3] [Nguon 172.30.160.1] [Seq 1] TC01-Thong bao 1: Lich thi cuoi ky ngay 30/12/2026
+[22:03:34.338] [Kenh 2] [Nguon 172.30.160.1] [Seq 2] TC01-Thong bao 2: Phong lab mo ca tuan
+[22:03:34.339] [Kenh 3] [Nguon 172.30.160.1] [Seq 2] TC01-Thong bao 2: Phong lab mo ca tuan
+[22:03:35.137] [Kenh 2] [Nguon 172.30.160.1] [Seq 3] TC01-Thong bao 3: Nhac nop bai truoc 23h59 ngay 30/12
+[22:03:35.139] [Kenh 3] [Nguon 172.30.160.1] [Seq 3] TC01-Thong bao 3: Nhac nop bai truoc 23h59 ngay 30/12
+>>> /list
+==== TRANG THAI RECEIVER (BAI08-NHOM05) ====
+ Card mang : ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Cong      : multicast 5050 | unicast 53214 | thoi gian chay 5.4 giay
+ Kenh  Trang thai   Nhan   Mat  Trung  Tre  Seq cuoi  Nguon gan nhat   Noi dung gan nhat
+  1    CHUA VAO        0      0      0     0        -  -                -
+  2    DANG NGHE       3      0      0     0        3  172.30.160.1     "TC01-Thong bao 3: Nhac nop bai truoc 23h..."
+  3    DANG NGHE       3      0      0     0        3  172.30.160.1     "TC01-Thong bao 3: Nhac nop bai truoc 23h..."
+ Tong: nhan=6, mat=0 (ti le mat 0.0%), trung=0, den muon=0, sai nhan dang=0, sai dinh dang=0, bo qua chua vao kenh=0
+============================================
+>>> /quit
+[THOAT] Receiver da dung.

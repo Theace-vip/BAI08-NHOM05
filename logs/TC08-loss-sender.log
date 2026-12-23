@@ -1,0 +1,5 @@
+Bat dau gui 40 thong bao, ti le mat 15.0% (seed=5), sourceId=1178032213966879814
+Ket qua theo kenh (tong phat = count):
+  Kenh 1: phat 34/40 goi | bo 6 goi (15.0%) | seq bi bo: [6, 9, 23, 28, 32, 40]
+  Kenh 2: phat 31/40 goi | bo 9 goi (22.5%) | seq bi bo: [4, 8, 9, 15, 20, 21, 32, 37, 38]
+  Kenh 3: phat 30/40 goi | bo 10 goi (25.0%) | seq bi bo: [2, 15, 16, 19, 22, 26, 28, 33, 36, 40]

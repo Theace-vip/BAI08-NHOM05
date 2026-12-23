@@ -1,0 +1,4 @@
+send_ts_ms,channel,seq,message_id,pinned,bytes,content
+1798038307129,1,1,1,0,74,TC09-Sender moi sau khi sender cu bi kill
+1798038307129,2,1,1,0,74,TC09-Sender moi sau khi sender cu bi kill
+1798038307129,3,1,1,0,74,TC09-Sender moi sau khi sender cu bi kill

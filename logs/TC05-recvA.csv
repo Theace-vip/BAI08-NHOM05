@@ -1,0 +1,10 @@
+recv_ts_ms,channel,source_ip,seq,message_id,pinned,status,content
+1798038248096,1,172.30.160.1,1,1,1,OK,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038248128,2,172.30.160.1,1,1,1,OK,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038248129,3,172.30.160.1,1,1,1,OK,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038258101,1,172.30.160.1,2,1,1,DUP,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038258115,2,172.30.160.1,2,1,1,DUP,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038258116,3,172.30.160.1,2,1,1,DUP,TC05-Thong bao ghim: Lich thi cuoi ky ngay 30/12/2026
+1798038259389,1,172.30.160.1,3,2,0,OK,TC05-Thong bao thuong sau ghim
+1798038259390,2,172.30.160.1,3,2,0,OK,TC05-Thong bao thuong sau ghim
+1798038259394,3,172.30.160.1,3,2,0,OK,TC05-Thong bao thuong sau ghim

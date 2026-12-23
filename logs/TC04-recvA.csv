@@ -1,0 +1,10 @@
+recv_ts_ms,channel,source_ip,seq,message_id,pinned,status,content
+1798038241223,1,172.30.160.1,1,1,0,OK,TC04-Thong bao hop le truoc khi gui goi sai
+1798038241258,2,172.30.160.1,1,1,0,OK,TC04-Thong bao hop le truoc khi gui goi sai
+1798038241260,3,172.30.160.1,1,1,0,OK,TC04-Thong bao hop le truoc khi gui goi sai
+1798038242225,-1,172.30.160.1,-1,-1,0,WRONG_ID,M030...sai nhan dang nho...
+1798038242526,-1,172.30.160.1,-1,-1,0,WRONG_ID,XXXXrac du lieu
+1798038242828,-1,172.30.160.1,-1,-1,0,BAD_FORMAT,Goi ANNOUNCE thieu truong: 10 byte
+1798038243951,1,172.30.160.1,2,2,0,OK,TC04-Thong bao hop le sau khi gui goi sai
+1798038243953,2,172.30.160.1,2,2,0,OK,TC04-Thong bao hop le sau khi gui goi sai
+1798038243954,3,172.30.160.1,2,2,0,OK,TC04-Thong bao hop le sau khi gui goi sai

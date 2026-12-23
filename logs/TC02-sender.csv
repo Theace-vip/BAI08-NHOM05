@@ -1,0 +1,10 @@
+send_ts_ms,channel,seq,message_id,pinned,bytes,content
+1798038227844,1,1,1,0,58,TC02-Truoc khi roi kenh 2
+1798038227844,2,1,1,0,58,TC02-Truoc khi roi kenh 2
+1798038227844,3,1,1,0,58,TC02-Truoc khi roi kenh 2
+1798038229145,1,2,2,0,56,TC02-Sau khi roi kenh 2
+1798038229145,2,2,2,0,56,TC02-Sau khi roi kenh 2
+1798038229145,3,2,2,0,56,TC02-Sau khi roi kenh 2
+1798038230446,1,3,3,0,60,TC02-Sau khi vao lai kenh 2
+1798038230446,2,3,3,0,60,TC02-Sau khi vao lai kenh 2
+1798038230446,3,3,3,0,60,TC02-Sau khi vao lai kenh 2

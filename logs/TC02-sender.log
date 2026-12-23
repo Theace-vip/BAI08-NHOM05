@@ -1,0 +1,18 @@
+==================================================================
+ BAI08 - NHOM 05 - SENDER - BANG TIN PHAT SONG NHIEU KENH (BT01)
+ Nhan dang goi : M051 | Card mang: ethernet_32777 - Hyper-V Virtual Ethernet Adapter [172.30.160.1]
+ Kenh phat     : 239.255.5.1, 239.255.5.2, 239.255.5.3 | Cong: 5050
+ Kenh dieu khien: 239.255.5.4:5050 | Tra loi unicast: cong 5051
+ Ten nguon     : Sender@May-A
+ TTL = 1 | Loopback = on | Phat lap thong bao ghim moi 10 giay
+ Ghi log CSV   : logs/TC02-sender.csv
+ Go noi dung thong bao de phat toi ca 3 kenh. Go /help de xem lenh.
+==================================================================
+>>> TC02-Truoc khi roi kenh 2
+[PHAT 22:03:47.844] "TC02-Truoc khi roi kenh 2" | 58 byte/goi | kenh 1 seq 1, kenh 2 seq 1, kenh 3 seq 1
+>>> TC02-Sau khi roi kenh 2
+[PHAT 22:03:49.145] "TC02-Sau khi roi kenh 2" | 56 byte/goi | kenh 1 seq 2, kenh 2 seq 2, kenh 3 seq 2
+>>> TC02-Sau khi vao lai kenh 2
+[PHAT 22:03:50.446] "TC02-Sau khi vao lai kenh 2" | 60 byte/goi | kenh 1 seq 3, kenh 2 seq 3, kenh 3 seq 3
+>>> /quit
+[THOAT] Sender da dung.

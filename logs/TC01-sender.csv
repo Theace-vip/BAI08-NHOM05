@@ -1,0 +1,10 @@
+send_ts_ms,channel,seq,message_id,pinned,bytes,content
+1798038213534,1,1,1,0,83,TC01-Thong bao 1: Lich thi cuoi ky ngay 30/12/2026
+1798038213534,2,1,1,0,83,TC01-Thong bao 1: Lich thi cuoi ky ngay 30/12/2026
+1798038213534,3,1,1,0,83,TC01-Thong bao 1: Lich thi cuoi ky ngay 30/12/2026
+1798038214335,1,2,2,0,71,TC01-Thong bao 2: Phong lab mo ca tuan
+1798038214335,2,2,2,0,71,TC01-Thong bao 2: Phong lab mo ca tuan
+1798038214335,3,2,2,0,71,TC01-Thong bao 2: Phong lab mo ca tuan
+1798038215135,1,3,3,0,86,TC01-Thong bao 3: Nhac nop bai truoc 23h59 ngay 30/12
+1798038215135,2,3,3,0,86,TC01-Thong bao 3: Nhac nop bai truoc 23h59 ngay 30/12
+1798038215135,3,3,3,0,86,TC01-Thong bao 3: Nhac nop bai truoc 23h59 ngay 30/12
