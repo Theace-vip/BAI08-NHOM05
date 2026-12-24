@@ -331,14 +331,14 @@ public final class ReceiverApp {
     // ------------------------------------------------------------------
     private void startReceiveThread() {
         if (mcSock != null) {
-            startReceiveThread(mcSock, "receive");
+            startReceiveThread(mcSock, "receive", "MULTICAST");
         }
         if (uniSock != null) {
-            startReceiveThread(uniSock, "receive-unicast");
+            startReceiveThread(uniSock, "receive-unicast", "UNICAST");
         }
     }
 
-    private void startReceiveThread(DatagramSocket rx, String threadName) {
+    private void startReceiveThread(DatagramSocket rx, String threadName, final String kind) {
         Thread t = new Thread(() -> {
             byte[] buf = new byte[Protocol.BUFFER_SIZE];
             while (running) {
@@ -351,7 +351,7 @@ public final class ReceiverApp {
                     }
                     break;
                 }
-                handleMulticast(dp);
+                handleMulticast(dp, kind);
             }
         }, threadName);
         t.setDaemon(true);
@@ -361,7 +361,7 @@ public final class ReceiverApp {
         }
     }
 
-    private void handleMulticast(DatagramPacket dp) {
+    private void handleMulticast(DatagramPacket dp, String kind) {
         byte[] data = dp.getData();
         int off = dp.getOffset();
         int len = dp.getLength();
@@ -370,7 +370,7 @@ public final class ReceiverApp {
         long now = System.currentTimeMillis();
 
         if (!PacketCodec.hasValidMagic(data, off, len)) {
-            rejectWrongId(srcIp, srcPort, data, off, len, now, "MULTICAST");
+            rejectWrongId(srcIp, srcPort, data, off, len, now, kind);
             return;
         }
         int type = PacketCodec.packetType(data, off, len);
@@ -391,7 +391,7 @@ public final class ReceiverApp {
             packet = PacketCodec.decodeAnnounce(data, off, len);
         } catch (PacketException e) {
             if (e.isWrongIdentifier()) {
-                rejectWrongId(srcIp, srcPort, data, off, len, now, "MULTICAST");
+                rejectWrongId(srcIp, srcPort, data, off, len, now, kind);
             } else {
                 synchronized (stateLock) {
                     badFormatCount++;

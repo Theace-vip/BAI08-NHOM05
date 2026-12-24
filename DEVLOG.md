@@ -88,3 +88,10 @@ Ghi lại quá trình làm bài theo thứ tự thời gian (ngày 2026-12-23). 
 3. Quay **video demo** (hoặc chuẩn bị trình bày tại lớp) theo `DEMO_SCRIPT.md`; dán link Google Drive vào báo cáo.
 4. Điền **lớp, họ tên, MSSV, tỉ lệ đóng góp** của các thành viên trong báo cáo (hiện có 1 dòng của Nguyễn Thiếu Bảo — 2380614494, các dòng khác để trống chờ điền).
 5. Chạy thử trên máy khác (không phải máy phát triển) để kiểm tra card Wi-Fi/Ethernet thông thường; nếu gặp cảnh báo `Khong dat duoc card mang gui`, đổi card mạng hoặc dùng hotspot như README mục 8.
+
+## 10. Hỗ trợ demo qua Tailscale (unicast)
+
+- `scripts/tools/send_wrong_id.py` và `scripts/tools/loss_sender.py` thêm `--unicast-to ip[:port],...` (cổng mặc định `15050`) để demo TC04/TC08 khi các máy ở mạng khác nhau qua Tailscale; giữ nguyên chế độ multicast `--mcast-if`.
+- Receiver ghi log gói sai nhận dạng đúng theo đường nhận: `SAI NHAN DANG UNICAST` hoặc `SAI NHAN DANG MULTICAST` (trước đây luôn ghi MULTICAST).
+- `DEMO_SCRIPT.md` mục 3: kịch bản demo qua Tailscale (cổng 15050; 2 Receiver trên cùng máy dùng cổng 15050/15051; Sender phụ cho DISCOVER ở cổng 15060; Clumsy lọc `udp.DstPort == 15050` hoặc `loss_sender.py --unicast-to`); nêu rõ TTL/loopback và IGMP/multicast vẫn phải quay ở chế độ LAN.
+- Đã kiểm chứng cục bộ (jar build lại tại thời điểm này): chạy Receiver `--transport unicast --port 15060`, gửi `send_wrong_id.py --unicast-to 127.0.0.1:15060` → 2 dòng `SAI NHAN DANG UNICAST`, 1 dòng `SAI DINH DANG`, `/list` sai nhận dạng = 2, sai định dạng = 1; `loss_sender.py --unicast-to 127.0.0.1:15060 --count 10 --loss 15 --seed 5` → Receiver nhận 8/7/9 và báo mất 2/3/1 theo kênh 1/2/3, khớp bộ phát.

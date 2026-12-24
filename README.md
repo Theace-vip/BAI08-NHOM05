@@ -272,12 +272,15 @@ python scripts/tests/run_local_tests.py --iface ethernet_32777 --mcast-if 172.30
 - Gửi gói sai nhận dạng thủ công (TC04):
 ```bash
 python scripts/tools/send_wrong_id.py --mcast-if 192.168.1.15
+python scripts/tools/send_wrong_id.py --unicast-to 100.64.1.2,100.64.1.3   # Tailscale, cổng 15050
 ```
 - Giả lập mất gói 15% khi không có Clumsy (TC08):
 ```bash
 python scripts/tools/loss_sender.py --mcast-if 192.168.1.15 --count 40 --loss 15
+python scripts/tools/loss_sender.py --unicast-to 100.64.1.2:15050 --count 40 --loss 15   # Tailscale
 ```
-- Trên 3 máy thật: dùng Clumsy (Windows, chạy Administrator trên máy nhận, lọc `udp.DstPort == 5050`, Drop 15%) hoặc `tc qdisc add dev eth0 root netem loss 15%` trên máy gửi (Linux).
+- Trên 3 máy thật: dùng Clumsy (Windows, chạy Administrator trên máy nhận, lọc `udp.DstPort == 5050` cho LAN hoặc `udp.DstPort == 15050` cho Tailscale, Drop 15%) hoặc `tc qdisc add dev eth0 root netem loss 15%` trên máy gửi (Linux).
+- Kịch bản demo qua Tailscale (unicast): xem `DEMO_SCRIPT.md` mục 3.
 
 > **Quan trọng:** Kết quả trong `logs/` hiện là kiểm thử cục bộ nhiều tiến trình trên 1 máy (Windows 11, JDK 21, card `ethernet_32777` IP `172.30.160.1`). Trước khi nộp, nhóm cần chạy lại các kịch bản trên **3 máy vật lý**, chụp ảnh có hostname/IP và đồng hồ (đặt tên `TCxx-mayX.png`), dùng Clumsy 15% thật và cập nhật bảng kết quả trong TEST_PLAN.md / báo cáo.
 
