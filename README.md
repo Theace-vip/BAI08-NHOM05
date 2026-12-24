@@ -13,6 +13,7 @@
 | Kênh điều khiển (DISCOVER) | `239.255.5.4` |
 | Cổng multicast | `5050` |
 | Cổng unicast phản hồi DISCOVER | `5051` (nếu bận thì dùng cổng tạm, ghi trong gói DISCOVER) |
+| Cổng unicast qua Tailscale/VPN | `15050` (đổi được bằng `--port`) |
 | TTL mặc định | `1` (thí nghiệm: 0 và 1) |
 | Chu kỳ phát lặp thông báo ghim | `10 giây` |
 | Tỉ lệ mất gói giả lập của nhóm | `15%` = 5% × ((05 mod 3) + 1) |
@@ -23,7 +24,7 @@
 
 - **Java SE 11 trở lên** (đã kiểm thử với JDK 21), lệnh `java` có trong `PATH`.
 - **NetBeans 21** (Java with Ant) để mở/build dự án, hoặc dùng `scripts/build-javac.bat|sh` nếu máy không có NetBeans/Ant.
-- **3 máy vật lý cùng mạng LAN** (Wi-Fi hoặc dây) cho demo chính thức: 1 máy Sender, 2 máy Receiver trở lên.
+- **3 máy** cho demo chính thức: 1 máy Sender, 2 máy Receiver trở lên. Có thể cùng mạng LAN, hoặc ở các mạng khác nhau (4G, Wi-Fi nhà, Wi-Fi trường) nếu cài **Tailscale** — xem mục 5B.
 - Python 3 (tuỳ chọn) cho công cụ kiểm thử `scripts/tools/` và bộ chạy kiểm thử cục bộ.
 - Clumsy (Windows) hoặc `tc netem` (Linux) để tạo mất gói 15% trên 3 máy; Wireshark để chụp minh chứng.
 
@@ -115,6 +116,59 @@ Kiểm tra máy đã vào nhóm multicast:
 - Bộ lọc gói dữ liệu: `ip.dst == 239.255.5.1 && udp.port == 5050` (đổi `.1` thành `.2`, `.3`, `.4` cho kênh khác).
 - Bộ lọc tham gia/rời nhóm: `igmp`.
 
+## 5B. Chạy qua Tailscale (máy ở xa, khác mạng)
+
+Tailscale **không chuyển tiếp multicast** giữa các máy. Vì vậy chương trình có thêm phương thức **unicast** cho Tailscale: gói `M051` giữ nguyên định dạng, chỉ đổi đích gửi thành IP Tailscale của từng máy, cổng `15050` (tách khỏi 5050 vì Windows có dịch vụ hệ thống `CDPSvc` chiếm UDP 5050, làm gói unicast tới 5050 không tới được ứng dụng).
+
+### Bước 1 — Cài và bật Tailscale trên cả 3 máy
+
+- Cài Tailscale, đăng nhập **cùng một tài khoản** (cùng tailnet) trên cả 3 máy.
+- Lấy IP Tailscale (dạng `100.x.y.z`):
+
+```bat
+tailscale ip -4
+```
+
+Ví dụ: Máy A (Sender) `100.64.1.1`, Máy B `100.64.1.2`, Máy C `100.64.1.3`. Ghi lại các IP này.
+- Kiểm tra thông nhau: từ Máy A chạy `ping 100.64.1.2`.
+
+### Bước 2 — Mở firewall trên từng máy (CMD/PowerShell quyền Administrator)
+
+```bat
+netsh advfirewall firewall add rule name="BAI08-M05-UDP" dir=in action=allow protocol=UDP localport=5050-5051
+netsh advfirewall firewall add rule name="BAI08-M05-TS" dir=in action=allow protocol=UDP localport=15050
+```
+
+### Bước 3 — Máy A (Sender)
+
+```bat
+scripts\run-sender.bat --transport unicast --peers 100.64.1.2,100.64.1.3 --name Sender@May-A
+```
+
+- Chương trình tự chọn card Tailscale. Nếu không tự chọn được, thêm `--iface tailscale` (hoặc tên card Tailscale trong danh sách hiện ra).
+- `--peers` là danh sách IP Tailscale của các máy nhận (cũng nhận tên máy Tailscale/MagicDNS, ví dụ `may-b.tailxxxx.ts.net`). Có thể ghi kèm cổng: `100.64.1.2:15050`; bỏ cổng thì mặc định `15050`.
+- Muốn vừa phát LAN vừa phát Tailscale: `--transport both --peers 100.64.1.2,100.64.1.3 --iface <card LAN>`.
+
+### Bước 4 — Máy B, C (Receiver)
+
+Mỗi máy mở một cửa sổ:
+
+```bat
+scripts\run-receiver.bat --transport unicast --peers 100.64.1.1
+```
+
+- `--peers` là IP Tailscale của **máy phát**, dùng cho lệnh `/discover` (gửi DISCOVER unicast tới máy phát).
+- Sau đó `/join 1 2` hoặc `/join 1 2 3` như bình thường.
+- Máy nhận chỉ cần biết IP máy phát để nhận thông báo; nhiều Receiver dùng chung một Sender chỉ cần Sender khai báo đủ IP các máy nhận trong `--peers`.
+
+### Kiểm tra nhanh chế độ Tailscale
+
+- Console Sender in `Phuong thuc : unicast (Tailscale) | Cong unicast: 15050 | May nhan: ...`.
+- Console Receiver in `Cong nhan unicast: 15050 (ANNOUNCE/DISCOVER qua Tailscale/VPN)`.
+- `/discover` trên Receiver phải hiện tên Sender (`Sender@May-A`).
+- Thử trên **cùng một máy** cần 2 cổng khác nhau (Sender và Receiver không dùng chung cổng 15050 trên cùng máy): Sender thêm `--port 15055 --peers <IP>:15050`, Receiver thêm `--port 15050 --peers <IP>:15055`.
+- Nếu gói không tới: kiểm tra `tailscale status` (cả 3 máy Online, cùng tailnet), `ping <IP Tailscale>`, firewall đã mở UDP 15050, và Tailscale không bị tắt/tạm ngắt (không dùng chế độ Exit Node chặn LAN).
+
 ## 6. Lệnh và tùy chọn
 
 ### Sender
@@ -144,8 +198,18 @@ Kiểm tra máy đã vào nhóm multicast:
 ```
 java -jar dist/BAI08-NHOM05.jar                                    # menu chọn Sender/Receiver
 java -jar dist/BAI08-NHOM05.jar sender   [--iface <tên>] [--ttl 1] [--loopback on|off] [--name <tên>] [--log <file.csv>]
+                                         [--transport multicast|unicast|both] [--peers <ip[:cổng],...>] [--port <cổng>]
 java -jar dist/BAI08-NHOM05.jar receiver [--iface <tên>] [--log <file.csv>]
+                                         [--transport multicast|unicast|both] [--peers <ip[:cổng],...>] [--port <cổng>]
 ```
+
+| Tùy chọn | Ý nghĩa |
+|---|---|
+| `--transport multicast` | Mặc định: phát/nhận multicast như mục 5 (LAN). |
+| `--transport unicast` | Chỉ dùng unicast qua Tailscale/VPN (Sender gửi ANNOUNCE tới từng peer; Receiver nhận tại cổng 15050 và không join nhóm multicast). |
+| `--transport both` | Vừa multicast vừa unicast (Sender: cần `--peers`; Receiver: join multicast và nhận thêm unicast). |
+| `--peers <ip[:cổng],...>` | Sender: danh sách máy nhận. Receiver: IP máy phát cho `/discover`. Mặc định cổng `15050`. |
+| `--port <cổng>` | Đổi cổng unicast (mặc định `15050`); dùng khi cổng bận hoặc chạy thử Sender + Receiver trên cùng một máy. |
 
 ## 7. Kiểm thử
 
@@ -183,6 +247,8 @@ python scripts/tools/loss_sender.py --mcast-if 192.168.1.15 --count 40 --loss 15
 5. **Cổng 5051 bận** (chạy 2 Receiver trên cùng máy): Receiver sau tự dùng cổng tạm và ghi vào trường `replyPort` của gói DISCOVER, Sender trả lời đúng cổng đó.
 6. **Một số driver Wi-Fi trên Windows** từ chối `IP_MULTICAST_IF` (`Invalid argument: setsockopt`). Ứng dụng in cảnh báo và tiếp tục với card mặc định; nếu gói không tới máy khác, hãy chọn card Ethernet/card ảo (Hyper-V/Tailscale) hoặc dùng hotspot/điểm phát Wi-Fi. Máy phát triển dùng card `ethernet_32777` (Hyper-V, `172.30.160.1`).
 7. Mạng Wi-Fi công cộng có thể chặn multicast; nếu Wireshark thấy gói ra khỏi máy gửi mà không tới máy nhận, thử hotspot điện thoại hoặc switch/router riêng và ghi vào mục thách thức kỹ thuật.
+8. **Cổng UDP 5050 bị dịch vụ Windows `CDPSvc` chiếm** (quan sát trên máy phát triển): socket multicast vẫn nhận gói multicast bình thường, nhưng gói **unicast** tới cổng 5050 bị dịch vụ hệ thống nhận trước nên Receiver không thấy. Vì vậy kênh unicast qua Tailscale dùng cổng riêng **15050** (`--port` để đổi).
+9. **Tailscale không chuyển tiếp multicast** giữa các máy khác mạng: phải dùng `--transport unicast` (hoặc `both`) và khai báo `--peers`; gói `M051` không đổi định dạng.
 
 ## 9. Xử lý sự cố nhanh
 
@@ -193,6 +259,9 @@ python scripts/tools/loss_sender.py --mcast-if 192.168.1.15 --count 40 --loss 15
 | `dist\BAI08-NHOM05.jar` chưa có | Clean and Build trong NetBeans hoặc `scripts\build-javac.bat` |
 | Cảnh báo `Khong dat duoc card mang gui` | Chọn card mạng khác (Ethernet/card ảo) hoặc chấp nhận card mặc định |
 | `/discover` không thấy nguồn | Kiểm tra Sender còn chạy; firewall UDP 5050/5051; kênh điều khiển 239.255.5.4 |
+| Tailscale: Receiver không nhận gói | Kiểm tra `tailscale status`, `ping` IP Tailscale, firewall UDP **15050**, Sender có IP máy nhận trong `--peers`, Receiver có `--transport unicast`; chạy `tailscale ip -4` để lấy đúng IP `100.x` |
+| Tailscale: chọn nhầm card | Thêm `--iface tailscale` cho cả Sender và Receiver |
+| Lỗi `Khong bind duoc cong unicast 15050` | Cổng đang bận: dùng `--port <cổng khác>` cho cả hai bên và ghi cổng vào `--peers` (ví dụ `100.64.1.2:15051`) |
 
 ## 10. Tài liệu liên quan
 

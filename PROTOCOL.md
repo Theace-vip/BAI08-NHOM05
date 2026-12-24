@@ -21,6 +21,7 @@ Tài liệu này được viết **trước khi code** để cả nhóm thống 
 | Kênh điều khiển (DISCOVER) | `239.255.5.4` |
 | Cổng multicast | `5050` (5000 + 10 × 05) |
 | Cổng unicast phản hồi | `5051` (5050 + 1) |
+| Cổng unicast qua Tailscale/VPN | `15050` (đổi được bằng `--port`; tách khỏi 5050 vì `CDPSvc` trên Windows chiếm UDP 5050) |
 | TTL mặc định | `1` (thí nghiệm: `0` và `1`) |
 | Chu kỳ phát lặp thông báo ghim | `10 giây` |
 | Tỉ lệ mất gói giả lập của nhóm | `15%` = 5% × ((05 mod 3) + 1) |
@@ -88,6 +89,20 @@ Tài liệu này được viết **trước khi code** để cả nhóm thống 
 | ANNOUNCE | Sender | 239.255.5.1–3 : 5050 | Multicast |
 | DISCOVER | Receiver | 239.255.5.4 : 5050 | Multicast |
 | DISCOVER_REPLY | Sender | IP của Receiver : 5051 (hoặc cổng ghi trong DISCOVER) | Unicast |
+
+### Phương thức unicast qua Tailscale/VPN (`--transport unicast`)
+
+Tailscale không chuyển tiếp multicast giữa các máy khác mạng. Khi dùng `--transport unicast`, **định dạng gói `M051` không đổi**, chỉ đổi địa chỉ đích:
+
+| Loại gói | Từ | Đến | Kiểu truyền |
+|---|---|---|---|
+| ANNOUNCE | Sender | IP Tailscale của từng Receiver trong `--peers` : `15050` | Unicast |
+| DISCOVER | Receiver | IP Tailscale của Sender trong `--peers` : `15050` | Unicast |
+| DISCOVER_REPLY | Sender | IP của Receiver : `replyPort` (5051) | Unicast |
+
+- Receiver bind cổng `15050` để nhận unicast và không gọi `joinGroup`; việc chọn kênh vẫn theo trường `channel` như multicast.
+- `--transport both`: Sender phát cả multicast (3 nhóm :5050) lẫn unicast tới `--peers`; Receiver join multicast như bình thường và nhận thêm unicast tại cổng `15050`.
+- `--port <cổng>` đổi cổng unicast (mặc định `15050`) cho cả hai phía; `--peers` dạng `ip[:cổng]`.
 
 ---
 
@@ -182,16 +197,21 @@ Sender gửi unicast tới `IP của gói DISCOVER : replyPort`. Tổng độ d�
 ```
 java -jar dist/BAI08-NHOM05.jar
 java -jar dist/BAI08-NHOM05.jar sender   [--iface <tên>] [--ttl 0|1] [--loopback on|off] [--name <tên>] [--log <file.csv>]
+                                         [--transport multicast|unicast|both] [--peers <ip[:cổng],...>] [--port <cổng>]
 java -jar dist/BAI08-NHOM05.jar receiver [--iface <tên>] [--log <file.csv>]
+                                         [--transport multicast|unicast|both] [--peers <ip[:cổng],...>] [--port <cổng>]
 ```
 
 | Tùy chọn | Ý nghĩa |
 |---|---|
-| `--iface <tên>` | Chọn card mạng theo tên (`NetworkInterface.getName()`, ví dụ `eth0`, `wlan0`); bỏ qua menu chọn card |
+| `--iface <tên>` | Chọn card mạng theo tên (`NetworkInterface.getName()`, ví dụ `eth0`, `wlan0`); `tailscale` là bí danh của card Tailscale |
 | `--ttl <0..255>` | TTL của socket gửi (Sender, mặc định 1) |
 | `--loopback <on|off>` | Bật/tắt loopback multicast (Sender, mặc định on) |
 | `--name <tên>` | Tên nguồn phát trả về trong DISCOVER_REPLY (mặc định `Sender@<hostname>`) |
 | `--log <file.csv>` | Ghi log CSV: Sender ghi gói đã phát, Receiver ghi gói nhận/loại bỏ |
+| `--transport <chế độ>` | `multicast` (mặc định, LAN) · `unicast` (qua Tailscale/VPN) · `both` (cả hai) |
+| `--peers <ip[:cổng],...>` | Sender: IP[:cổng] các máy nhận unicast. Receiver: IP[:cổng] máy phát cho `/discover`. Mặc định cổng `15050` |
+| `--port <cổng>` | Cổng unicast (mặc định `15050`) |
 
 ---
 
@@ -223,3 +243,4 @@ java -jar dist/BAI08-NHOM05.jar receiver [--iface <tên>] [--log <file.csv>]
 4. **Khám phá nguồn phát**: DISCOVER đi multicast trên kênh điều khiển `239.255.5.4`; Sender trả lời unicast tới `IP:replyPort`; cổng mặc định 5051, nếu bận thì Receiver dùng cổng tạm và ghi vào trường `replyPort`.
 5. **`sourceId` 8 byte** sinh ngẫu nhiên mỗi lần chạy Sender để phân biệt nhiều Sender hoặc Sender khởi động lại (bộ đếm `seq` được đặt lại nhưng không tính nhầm là mất gói).
 6. **Ghi log CSV** để làm minh chứng đo đạc, phục vụ trả lời câu hỏi phân tích và bảng kiểm thử.
+7. **Unicast qua Tailscale**: Tailscale chỉ định tuyến unicast (không chuyển tiếp multicast), nên khi các máy ở mạng khác nhau, chương trình gửi chính gói `M051` đó bằng unicast UDP tới IP Tailscale của từng máy (`--transport unicast --peers ...`), dùng cổng riêng `15050` để tránh dịch vụ Windows `CDPSvc` chiếm UDP `5050`. Multicast vẫn là chế độ mặc định cho LAN.

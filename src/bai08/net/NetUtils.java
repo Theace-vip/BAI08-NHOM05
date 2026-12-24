@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.InterfaceAddress;
 import java.net.MulticastSocket;
 import java.net.NetworkInterface;
@@ -15,6 +16,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Locale;
 
 /** Tiện ích liệt kê, chọn card mạng và cấu hình multicast. */
 public final class NetUtils {
@@ -24,20 +26,34 @@ public final class NetUtils {
 
     /** Danh sách card mạng IPv4 đang bật, hỗ trợ multicast; card không phải loopback đứng trước. */
     public static List<NetworkInterface> multicastInterfaces() throws SocketException {
+        return usableInterfaces(true, false);
+    }
+
+    /**
+     * Danh sách card mạng IPv4 đang bật. requireMulticast lọc card hỗ trợ multicast;
+     * preferTailscale đưa card Tailscale lên đầu (dùng cho chế độ unicast qua Tailscale).
+     */
+    public static List<NetworkInterface> usableInterfaces(boolean requireMulticast, boolean preferTailscale)
+            throws SocketException {
         List<NetworkInterface> result = new ArrayList<>();
         Enumeration<NetworkInterface> en = NetworkInterface.getNetworkInterfaces();
         if (en != null) {
             for (NetworkInterface ni : Collections.list(en)) {
                 try {
-                    if (ni.isUp() && ni.supportsMulticast() && hasIpv4(ni)) {
-                        result.add(ni);
+                    if (!ni.isUp() || !hasIpv4(ni)) {
+                        continue;
                     }
+                    if (requireMulticast && !ni.supportsMulticast()) {
+                        continue;
+                    }
+                    result.add(ni);
                 } catch (SocketException ignored) {
                     // bỏ qua card mạng lỗi
                 }
             }
         }
-        result.sort(Comparator.comparingInt(NetUtils::rank).thenComparing(NetworkInterface::getName));
+        result.sort(Comparator.comparingInt((NetworkInterface ni) -> rank(ni, preferTailscale))
+                .thenComparing(NetworkInterface::getName));
         return result;
     }
 
@@ -59,12 +75,20 @@ public final class NetUtils {
         return false;
     }
 
-    /** 0 = IPv4 thường, 1 = chỉ có IPv4 link-local (169.254.x.x), 2 = loopback. */
-    private static int rank(NetworkInterface ni) {
+    /**
+     * Thứ hạng card mạng: 0 = ưu tiên nhất. Khi preferTailscale = false:
+     * 0 = IPv4 thường, 1 = chỉ có IPv4 link-local (169.254.x.x), 2 = loopback.
+     * Khi preferTailscale = true: 0 = Tailscale, 1 = IPv4 thường, 2 = link-local, 3 = loopback.
+     */
+    private static int rank(NetworkInterface ni, boolean preferTailscale) {
         if (isLoopback(ni)) {
-            return 2;
+            return preferTailscale ? 3 : 2;
         }
-        return hasNonLinkLocalIpv4(ni) ? 0 : 1;
+        if (preferTailscale && isTailscale(ni)) {
+            return 0;
+        }
+        int base = hasNonLinkLocalIpv4(ni) ? 0 : 1;
+        return preferTailscale ? base + 1 : base;
     }
 
     public static boolean isLoopback(NetworkInterface ni) {
@@ -73,6 +97,99 @@ public final class NetUtils {
         } catch (SocketException e) {
             return false;
         }
+    }
+
+    /** IPv4 của Tailscale thuộc dải 100.64.0.0/10 (CGNAT). */
+    public static boolean isTailscaleIp(InetAddress addr) {
+        if (!(addr instanceof Inet4Address)) {
+            return false;
+        }
+        byte[] b = addr.getAddress();
+        int first = b[0] & 0xFF;
+        int second = b[1] & 0xFF;
+        return first == 100 && second >= 64 && second <= 127;
+    }
+
+    /** Card mạng Tailscale: tên chứa "tailscale" hoặc có IPv4 trong dải 100.64.0.0/10. */
+    public static boolean isTailscale(NetworkInterface ni) {
+        String text = (ni.getName() + " " + ni.getDisplayName()).toLowerCase(Locale.ROOT);
+        if (text.contains("tailscale")) {
+            return true;
+        }
+        for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+            if (ia.getAddress() instanceof Inet4Address && isTailscaleIp(ia.getAddress())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Tìm card mạng Tailscale đang bật (nếu có), ưu tiên card có IPv4 thường. */
+    public static NetworkInterface findTailscaleInterface() throws SocketException {
+        NetworkInterface fallback = null;
+        for (NetworkInterface ni : usableInterfaces(false, true)) {
+            if (isTailscale(ni)) {
+                if (hasNonLinkLocalIpv4(ni)) {
+                    return ni;
+                }
+                if (fallback == null) {
+                    fallback = ni;
+                }
+            }
+        }
+        return fallback;
+    }
+
+    /**
+     * Phân tích danh sách peer dạng "ip[:port],ip[:port],..." (mặc định cổng defaultPort).
+     */
+    public static List<InetSocketAddress> parsePeers(String spec, int defaultPort) {
+        List<InetSocketAddress> result = new ArrayList<>();
+        if (spec == null) {
+            return result;
+        }
+        for (String raw : spec.split(",")) {
+            String s = raw.trim();
+            if (s.isEmpty()) {
+                continue;
+            }
+            String host = s;
+            int port = defaultPort;
+            int colon = s.lastIndexOf(':');
+            if (colon > 0 && s.indexOf(':') == colon) {
+                host = s.substring(0, colon);
+                try {
+                    port = Integer.parseInt(s.substring(colon + 1));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("Cong khong hop le trong peer: " + s);
+                }
+                if (port < 1 || port > 65535) {
+                    throw new IllegalArgumentException("Cong phai trong khoang 1..65535: " + s);
+                }
+            }
+            try {
+                InetAddress addr = InetAddress.getByName(host);
+                result.add(new InetSocketAddress(addr, port));
+            } catch (IOException e) {
+                throw new IllegalArgumentException("Khong phan giai duoc dia chi peer: " + host);
+            }
+        }
+        return result;
+    }
+
+    /** Chuỗi mô tả danh sách peer để in ra console. */
+    public static String describePeers(List<InetSocketAddress> peers) {
+        if (peers == null || peers.isEmpty()) {
+            return "(khong co)";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (InetSocketAddress p : peers) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append(p.getAddress().getHostAddress()).append(':').append(p.getPort());
+        }
+        return sb.toString();
     }
 
     /** Mô tả card mạng: tên - tên hiển thị [IPv4] (loopback). */
@@ -110,20 +227,32 @@ public final class NetUtils {
      */
     public static NetworkInterface chooseInterface(String requested, BufferedReader in, PrintStream out)
             throws IOException {
-        List<NetworkInterface> list = multicastInterfaces();
+        return chooseInterface(requested, in, out, true, false);
+    }
+
+    /**
+     * Chọn card mạng theo tên (--iface), hoặc hỏi người dùng. Tên "tailscale" được
+     * hiểu là card Tailscale. requireMulticast = false cho phép card không hỗ trợ multicast
+     * (chế độ unicast qua Tailscale).
+     */
+    public static NetworkInterface chooseInterface(String requested, BufferedReader in, PrintStream out,
+            boolean requireMulticast, boolean preferTailscale) throws IOException {
+        List<NetworkInterface> list = usableInterfaces(requireMulticast, preferTailscale);
         if (list.isEmpty()) {
-            throw new IOException("Khong tim thay card mang nao dang hoat dong va ho tro multicast.");
+            throw new IOException("Khong tim thay card mang nao dang hoat dong"
+                    + (requireMulticast ? " va ho tro multicast." : "."));
         }
         if (requested != null && !requested.trim().isEmpty()) {
             String want = requested.trim();
             for (NetworkInterface ni : list) {
-                if (ni.getName().equalsIgnoreCase(want) || ni.getDisplayName().equalsIgnoreCase(want)) {
+                if (ni.getName().equalsIgnoreCase(want) || ni.getDisplayName().equalsIgnoreCase(want)
+                        || (want.equalsIgnoreCase("tailscale") && isTailscale(ni))) {
                     return ni;
                 }
             }
             throw new IOException("Khong tim thay card mang \"" + want + "\". Card kha dung: " + names(list));
         }
-        out.println("Cac card mang ho tro multicast:");
+        out.println(requireMulticast ? "Cac card mang ho tro multicast:" : "Cac card mang dang hoat dong:");
         for (int i = 0; i < list.size(); i++) {
             out.printf("  %d. %s%n", i + 1, describe(list.get(i)));
         }

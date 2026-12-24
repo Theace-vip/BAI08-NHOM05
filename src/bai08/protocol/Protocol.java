@@ -33,6 +33,11 @@ public final class Protocol {
     public static final int MULTICAST_PORT = 5050;
     /** Cổng nhận phản hồi unicast = cổng multicast + 1. */
     public static final int UNICAST_REPLY_PORT = 5051;
+    /**
+     * Cổng cho kênh unicast qua Tailscale/VPN (ANNOUNCE và DISCOVER gửi unicast).
+     * Tách khỏi 5050 vì một số máy Windows có dịch vụ hệ thống (CDPSvc) chiếm UDP 5050.
+     */
+    public static final int UNICAST_PORT = 15050;
 
     /** TTL mặc định của gói multicast. */
     public static final int DEFAULT_TTL = 1;

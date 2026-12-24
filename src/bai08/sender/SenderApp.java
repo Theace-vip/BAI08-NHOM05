@@ -21,6 +21,9 @@ import java.net.MulticastSocket;
 import java.net.NetworkInterface;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -48,6 +51,12 @@ public final class SenderApp {
         public boolean loopback = true;
         public String name;
         public String logPath;
+        /** multicast (mặc định) | unicast (qua Tailscale/VPN) | both. */
+        public String transport = "multicast";
+        /** Danh sách IP[:cổng] máy nhận khi dùng unicast/both. */
+        public List<InetSocketAddress> peers = new ArrayList<>();
+        /** Cổng nghe DISCOVER unicast (mặc định 15050). */
+        public int unicastPort = Protocol.UNICAST_PORT;
     }
 
     private static final class PinnedMessage {
@@ -61,6 +70,11 @@ public final class SenderApp {
     }
 
     private final NetworkInterface nif;
+    private final String transport;
+    private final List<InetSocketAddress> peers;
+    private final boolean useMulticast;
+    private final boolean useUnicast;
+    private final int unicastPort;
     private final String senderName;
     private final long sourceId;
     private final InetAddress[] groups = new InetAddress[Protocol.LAST_CHANNEL + 1];
@@ -91,12 +105,29 @@ public final class SenderApp {
     private MulticastSocket sendSock;
     private MulticastSocket ctrlSock;
     private DatagramSocket unicastSock;
+    private DatagramSocket ucastCtrlSock;
     private ScheduledExecutorService scheduler;
     private ScheduledFuture<?> pinTask;
     private Thread ctrlThread;
 
     public SenderApp(Options opt, NetworkInterface nif) throws IOException {
         this.nif = nif;
+        String tr = opt.transport == null ? "multicast" : opt.transport.trim().toLowerCase(Locale.ROOT);
+        if (!tr.equals("multicast") && !tr.equals("unicast") && !tr.equals("both")) {
+            throw new IOException("Phuong thuc khong hop le: " + opt.transport
+                    + " (chon multicast, unicast hoac both)");
+        }
+        this.transport = tr;
+        this.peers = Collections.unmodifiableList(new ArrayList<>(opt.peers));
+        this.useMulticast = !tr.equals("unicast");
+        this.useUnicast = tr.equals("unicast") || (tr.equals("both") && !peers.isEmpty());
+        if (useUnicast && peers.isEmpty()) {
+            throw new IOException("Che do unicast/Tailscale can it nhat mot may nhan: --peers <ip>[,<ip>...]");
+        }
+        if (opt.unicastPort < 1 || opt.unicastPort > 65535) {
+            throw new IOException("Cong unicast (--port) phai trong khoang 1..65535");
+        }
+        this.unicastPort = opt.unicastPort;
         this.initialTtl = opt.ttl;
         this.initialLoopback = opt.loopback;
         this.ttl = opt.ttl;
@@ -128,25 +159,60 @@ public final class SenderApp {
     private void openSockets() throws IOException {
         // Socket gửi multicast (cổng tạm). Không bind cố định để tránh đụng cổng 5050.
         sendSock = new MulticastSocket();
-        try {
-            sendSock.setNetworkInterface(nif);
-        } catch (IOException e) {
-            // Một số driver Wi-Fi tren Windows tu choi IP_MULTICAST_IF: dung card mac dinh.
-            print("[CANH BAO] Khong dat duoc card mang gui " + nif.getName() + " (" + e.getMessage()
-                    + ") -> tiep tuc voi card mac dinh cua he dieu hanh.");
+        if (useMulticast) {
+            try {
+                sendSock.setNetworkInterface(nif);
+            } catch (IOException e) {
+                // Một số driver Wi-Fi tren Windows tu choi IP_MULTICAST_IF: dung card mac dinh.
+                print("[CANH BAO] Khong dat duoc card mang gui " + nif.getName() + " (" + e.getMessage()
+                        + ") -> tiep tuc voi card mac dinh cua he dieu hanh.");
+            }
+            sendSock.setTimeToLive(initialTtl);
+            NetUtils.setMulticastLoopback(sendSock, initialLoopback);
         }
-        sendSock.setTimeToLive(initialTtl);
-        NetUtils.setMulticastLoopback(sendSock, initialLoopback);
 
-        // Socket unicast để trả lời DISCOVER (độc lập với TTL/loopback của socket multicast).
+        // Socket unicast: gửi ANNOUNCE tới peer (Tailscale) và trả lời DISCOVER.
         unicastSock = new DatagramSocket();
 
-        // Socket nghe DISCOVER trên kênh điều khiển 239.255.5.4:5050.
-        ctrlSock = new MulticastSocket(null);
-        ctrlSock.setReuseAddress(true);
-        ctrlSock.bind(new InetSocketAddress(Protocol.MULTICAST_PORT));
-        ctrlSock.setTimeToLive(1);
-        ctrlSock.joinGroup(new InetSocketAddress(controlAddr, Protocol.MULTICAST_PORT), nif);
+        // Socket nghe DISCOVER multicast trên 239.255.5.4:5050.
+        ctrlSock = null;
+        if (useMulticast) {
+            ctrlSock = new MulticastSocket(null);
+            ctrlSock.setReuseAddress(true);
+            ctrlSock.bind(new InetSocketAddress(Protocol.MULTICAST_PORT));
+            ctrlSock.setTimeToLive(1);
+            try {
+                ctrlSock.joinGroup(new InetSocketAddress(controlAddr, Protocol.MULTICAST_PORT), nif);
+            } catch (IOException e) {
+                print("[CANH BAO] Khong tham gia duoc kenh dieu khien multicast " + Protocol.controlGroup()
+                        + " tren card " + nif.getName() + " (" + e.getMessage() + ")");
+            }
+        }
+
+        // Socket nghe DISCOVER unicast (Tailscale/VPN) tại cổng riêng 15050.
+        ucastCtrlSock = null;
+        if (useUnicast) {
+            DatagramSocket us = new DatagramSocket(null);
+            us.setReuseAddress(true);
+            try {
+                us.bind(new InetSocketAddress(unicastPort));
+            } catch (IOException e) {
+                us.close();
+                throw new IOException("Khong bind duoc cong unicast " + unicastPort + " (" + e.getMessage()
+                        + "). Dung --port <cong khac>.");
+            }
+            ucastCtrlSock = us;
+        }
+    }
+
+    private String transportLabel() {
+        if (useMulticast && useUnicast) {
+            return "multicast + unicast (Tailscale)";
+        }
+        if (useUnicast) {
+            return "unicast (Tailscale)";
+        }
+        return "multicast";
     }
 
     private void print(String msg) {
@@ -205,6 +271,9 @@ public final class SenderApp {
         print(" Kenh dieu khien: " + Protocol.controlGroup() + ":" + Protocol.MULTICAST_PORT
                 + " | Tra loi unicast: cong " + Protocol.UNICAST_REPLY_PORT);
         print(" Ten nguon     : " + senderName);
+        print(" Phuong thuc   : " + transportLabel()
+                + (useUnicast ? " | Cong unicast: " + unicastPort
+                + " | May nhan: " + NetUtils.describePeers(peers) : ""));
         print(" TTL = " + ttl + " | Loopback = " + (loopback ? "on" : "off")
                 + " | Phat lap thong bao ghim moi 10 giay");
         if (csv != null) {
@@ -308,11 +377,25 @@ public final class SenderApp {
                 int s = seq[ch].incrementAndGet();
                 AnnouncePacket packet = new AnnouncePacket(pinnedFlag, ch, sourceId, s, now, msgId, content);
                 byte[] data = PacketCodec.encodeAnnounce(packet);
-                sendSock.send(new DatagramPacket(data, data.length, groups[ch], Protocol.MULTICAST_PORT));
+                int sends = 0;
+                if (useMulticast) {
+                    sendSock.send(new DatagramPacket(data, data.length, groups[ch], Protocol.MULTICAST_PORT));
+                    sends++;
+                }
+                if (useUnicast) {
+                    for (InetSocketAddress peer : peers) {
+                        unicastSock.send(new DatagramPacket(data, data.length,
+                                peer.getAddress(), peer.getPort()));
+                        sends++;
+                    }
+                }
+                if (sends == 0) {
+                    throw new IOException("Khong co duong gui: chua bat multicast va chua co --peers");
+                }
                 chPackets[ch].incrementAndGet();
-                chBytes[ch].addAndGet(data.length);
-                totalPackets.incrementAndGet();
-                totalBytes.addAndGet(data.length);
+                chBytes[ch].addAndGet((long) data.length * sends);
+                totalPackets.addAndGet(sends);
+                totalBytes.addAndGet((long) data.length * sends);
                 if (csv != null) {
                     csv.row(now, ch, s, msgId, pinnedFlag ? 1 : 0, data.length, text);
                 }
@@ -321,6 +404,9 @@ public final class SenderApp {
                 }
                 summary.append("kenh ").append(ch).append(" seq ").append(s);
             }
+        }
+        if (useUnicast) {
+            summary.append(" | unicast ").append(peers.size()).append(" may");
         }
         String oneLine = text.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ');
         if (oneLine.length() > 60) {
@@ -334,12 +420,21 @@ public final class SenderApp {
     // Nghe DISCOVER và trả lời unicast
     // ------------------------------------------------------------------
     private void startControlListener() {
+        if (ctrlSock != null) {
+            startControlListener(ctrlSock, "discover-listener");
+        }
+        if (ucastCtrlSock != null) {
+            startControlListener(ucastCtrlSock, "discover-listener-unicast");
+        }
+    }
+
+    private void startControlListener(DatagramSocket listenSock, String threadName) {
         ctrlThread = new Thread(() -> {
             byte[] buf = new byte[Protocol.BUFFER_SIZE];
             while (running) {
                 DatagramPacket dp = new DatagramPacket(buf, buf.length);
                 try {
-                    ctrlSock.receive(dp);
+                    listenSock.receive(dp);
                 } catch (IOException e) {
                     if (running) {
                         print("[LOI] Luong nghe DISCOVER dung: " + e.getMessage());
@@ -375,7 +470,7 @@ public final class SenderApp {
                     print("[DISCOVER] Tra loi unicast toi " + ip + " that bai: " + e.getMessage());
                 }
             }
-        }, "discover-listener");
+        }, threadName);
         ctrlThread.setDaemon(true);
         ctrlThread.start();
     }
@@ -468,6 +563,9 @@ public final class SenderApp {
         sb.append(String.format(" Ten nguon        : %s%n", senderName));
         sb.append(String.format(" sourceId         : %d%n", sourceId));
         sb.append(String.format(" Card mang        : %s%n", NetUtils.describe(nif)));
+        sb.append(String.format(" Phuong thuc      : %s%n", transportLabel()));
+        sb.append(String.format(" Peer unicast     : %s%n",
+                useUnicast ? "cong " + unicastPort + " | " + NetUtils.describePeers(peers) : "(khong co)"));
         sb.append(String.format(" TTL / loopback   : %d / %s%n", ttl, loopback ? "on" : "off"));
         sb.append(String.format(" Thoi gian chay   : %.1f giay%n", elapsedSec));
         sb.append(String.format(" Thong bao ghim   : %s%n",
@@ -501,6 +599,7 @@ public final class SenderApp {
             scheduler.shutdownNow();
         }
         closeQuietly(ctrlSock);
+        closeQuietly(ucastCtrlSock);
         closeQuietly(sendSock);
         closeQuietly(unicastSock);
         if (csv != null) {

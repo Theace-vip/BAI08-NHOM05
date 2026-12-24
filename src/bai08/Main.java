@@ -25,6 +25,10 @@ import java.util.Locale;
  *   java -jar BAI08-NHOM05.jar                          (menu chọn chế độ)
  *   java -jar BAI08-NHOM05.jar sender   [tùy chọn]
  *   java -jar BAI08-NHOM05.jar receiver [tùy chọn]
+ *
+ * Chế độ unicast/Tailscale (máy ở xa, khác mạng):
+ *   sender   --transport unicast --peers 100.x.y.z[,100.a.b.c] [--iface tailscale]
+ *   receiver --transport unicast --peers 100.x.y.z [--iface tailscale]
  * </pre>
  */
 public final class Main {
@@ -96,6 +100,7 @@ public final class Main {
 
     private static void runSender(List<String> rest, BufferedReader consoleIn) throws IOException {
         SenderApp.Options opt = new SenderApp.Options();
+        String peersSpec = null;
         for (int i = 0; i < rest.size(); i++) {
             String a = rest.get(i);
             switch (a) {
@@ -114,16 +119,29 @@ public final class Main {
                 case "--log":
                     opt.logPath = needValue(rest, ++i, a);
                     break;
+                case "--transport":
+                    opt.transport = parseTransport(needValue(rest, ++i, a), a);
+                    break;
+                case "--peers":
+                    peersSpec = needValue(rest, ++i, a);
+                    break;
+                case "--port":
+                    opt.unicastPort = parseInt(needValue(rest, ++i, a), 1, 65535, a);
+                    break;
                 default:
                     throw new IllegalArgumentException("Tuy chon khong hop le: " + a);
             }
         }
-        NetworkInterface nif = NetUtils.chooseInterface(opt.iface, consoleIn, System.out);
+        if (peersSpec != null) {
+            opt.peers = NetUtils.parsePeers(peersSpec, opt.unicastPort);
+        }
+        NetworkInterface nif = selectInterface(opt.iface, opt.transport, consoleIn);
         new SenderApp(opt, nif).run();
     }
 
     private static void runReceiver(List<String> rest, BufferedReader consoleIn) throws IOException {
         ReceiverApp.Options opt = new ReceiverApp.Options();
+        String peersSpec = null;
         for (int i = 0; i < rest.size(); i++) {
             String a = rest.get(i);
             switch (a) {
@@ -133,12 +151,49 @@ public final class Main {
                 case "--log":
                     opt.logPath = needValue(rest, ++i, a);
                     break;
+                case "--transport":
+                    opt.transport = parseTransport(needValue(rest, ++i, a), a);
+                    break;
+                case "--peers":
+                    peersSpec = needValue(rest, ++i, a);
+                    break;
+                case "--port":
+                    opt.unicastPort = parseInt(needValue(rest, ++i, a), 1, 65535, a);
+                    break;
                 default:
                     throw new IllegalArgumentException("Tuy chon khong hop le: " + a);
             }
         }
-        NetworkInterface nif = NetUtils.chooseInterface(opt.iface, consoleIn, System.out);
+        if (peersSpec != null) {
+            opt.peers = NetUtils.parsePeers(peersSpec, opt.unicastPort);
+        }
+        NetworkInterface nif = selectInterface(opt.iface, opt.transport, consoleIn);
         new ReceiverApp(opt, nif).run();
+    }
+
+    /**
+     * Chọn card mạng: chế độ unicast không bắt buộc card hỗ trợ multicast; nếu không truyền
+     * --iface thì tự tìm card Tailscale trước, không có mới hỏi người dùng.
+     */
+    private static NetworkInterface selectInterface(String iface, String transport, BufferedReader in)
+            throws IOException {
+        boolean unicastOnly = "unicast".equalsIgnoreCase(transport);
+        boolean hasIface = iface != null && !iface.trim().isEmpty();
+        if (unicastOnly && !hasIface) {
+            NetworkInterface ts = NetUtils.findTailscaleInterface();
+            if (ts != null) {
+                return ts;
+            }
+        }
+        return NetUtils.chooseInterface(iface, in, System.out, !unicastOnly, unicastOnly);
+    }
+
+    private static String parseTransport(String value, String option) {
+        String v = value.trim().toLowerCase(Locale.ROOT);
+        if (v.equals("multicast") || v.equals("unicast") || v.equals("both")) {
+            return v;
+        }
+        throw new IllegalArgumentException(option + " phai la multicast, unicast hoac both");
     }
 
     private static String needValue(List<String> rest, int index, String option) {
@@ -175,6 +230,11 @@ public final class Main {
         System.out.println("Cach dung:");
         System.out.println("  java -jar BAI08-NHOM05.jar");
         System.out.println("  java -jar BAI08-NHOM05.jar sender   [--iface <ten>] [--ttl 0|1] [--loopback on|off] [--name <ten>] [--log <file.csv>]");
+        System.out.println("                                      [--transport multicast|unicast|both] [--peers <ip[:cong],...>] [--port <cong unicast, mac dinh 15050>]");
         System.out.println("  java -jar BAI08-NHOM05.jar receiver [--iface <ten>] [--log <file.csv>]");
+        System.out.println("                                      [--transport multicast|unicast|both] [--peers <ip[:cong],...>] [--port <cong unicast, mac dinh 15050>]");
+        System.out.println("  Vi du Tailscale (may o xa, khac mang):");
+        System.out.println("    sender   --transport unicast --peers 100.64.1.2,100.64.1.3 --iface tailscale");
+        System.out.println("    receiver --transport unicast --peers 100.64.1.1 --iface tailscale");
     }
 }

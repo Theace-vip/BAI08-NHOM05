@@ -64,7 +64,13 @@ Ghi lại quá trình làm bài theo thứ tự thời gian (ngày 2026-12-23). 
 - Tạo báo cáo `BAI08-NHOM05.docx` và chuyển `BAI08-NHOM05.pdf` (mục 1.2–1.4 thiết kế giao thức; mục 2.1–2.3 kiểm thử, số liệu, trả lời câu hỏi phân tích).
 - Commit theo Conventional Commits; đẩy lên kho Git của nhóm.
 
-## 8. Việc nhóm cần làm tiếp trước khi nộp (chưa làm được trên 1 máy)
+## 8. Bổ sung chế độ unicast qua Tailscale (2026-12-24)
+
+- Yêu cầu mới: các máy ở mạng khác nhau (ở xa) vẫn dùng được, thông qua Tailscale. Tailscale không chuyển tiếp multicast nên thêm phương thức **unicast** (`--transport unicast|both`, `--peers`, `--port`): gói `M051` giữ nguyên, Sender gửi unicast tới IP Tailscale của từng Receiver, Receiver bind cổng unicast và không gọi `joinGroup`; `/discover` gửi unicast tới máy phát trong `--peers`; Sender nghe DISCOVER unicast ở cổng tương ứng. Card Tailscale được nhận diện tự động (`isTailscale`/`findTailscaleInterface`, bí danh `--iface tailscale`).
+- **Phát hiện khi chạy thử:** socket unicast gửi tới cổng 5050 không tới được Java Receiver trên Windows vì dịch vụ hệ thống `CDPSvc` đang giữ UDP `0.0.0.0:5050`; multicast vẫn nhận bình thường. **Sửa:** chuyển kênh unicast sang cổng riêng `15050` (`Protocol.UNICAST_PORT`, đổi bằng `--port`).
+- Kiểm chứng cục bộ (chưa có Tailscale trên máy phát triển): Python gửi ANNOUNCE unicast → Java Receiver nhận đủ 3 kênh; Python gửi DISCOVER unicast → Java Sender trả lời `M051` type 3 đúng tên; Java Sender + Java Receiver chế độ unicast cùng máy (hai cổng 15055/15050) nhận đủ 3 kênh và `/discover` thấy nguồn; chế độ multicast mặc định vẫn nhận đủ 3 kênh và `/discover` bình thường. Chạy lại trên 3 máy qua Tailscale thật cần nhóm thực hiện trước khi nộp.
+
+## 9. Việc nhóm cần làm tiếp trước khi nộp (chưa làm được trên 1 máy)
 
 1. Chạy lại các kịch bản trên **3 máy vật lý cùng LAN**, chụp ảnh có hostname/IP + đồng hồ (`TCxx-mayA/B/C.png`), lưu pcapng thật vào `logs/`; điền cột "Kết quả 3 máy" trong `TEST_PLAN.md`.
 2. Chạy TC08 bằng **Clumsy 15%** (hoặc `tc netem loss 15%`) trên máy thật, 3 lần, ghi tỉ lệ mất thực tế đo từ số thứ tự; cập nhật bảng số liệu và nhận xét.
