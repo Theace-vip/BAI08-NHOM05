@@ -79,6 +79,7 @@ Ghi lại quá trình làm bài theo thứ tự thời gian (ngày 2026-12-23). 
 - Tách thư mục bật riêng: `server/` (`run-server.bat|sh`, README) và `client/` (`run-client.bat|sh`, README).
 - Tinh chỉnh sau khi chụp thử giao diện: `findTailscaleInterface` chỉ nhận card có IP `100.64.0.0/10` (tránh nhận nhầm card Tailscale chỉ có link-local 169.254 khi chưa đăng nhập); giảm padding/font thẻ thống kê để không cắt chữ ở sidebar; đẩy footer màn hình Kết nối xuống đáy thẻ.
 - Kiểm chứng: build Ant thành công; script chụp ảnh (`Robot`) mở thật ConnectFrame (server/client), SenderFrame + ReceiverFrame ở chế độ unicast, gửi/nhận/ghim thật và lưu 4 ảnh kiểm tra; kiểm tra lại console multicast (3 kênh, DISCOVER, pin, status) và unicast (lọc kênh, DISCOVER) đều đạt.
+- **Sửa lỗi mở project bằng NetBeans:** `nbproject/project.xml` thiếu phần tử bắt buộc `<test-roots>` (schema `j2se-project/3`) nên NetBeans báo `Error in project.xml: The content of element 'data' is not complete`. Đã thêm `<test-roots><root id="test.src.dir"/></test-roots>`, khai báo `test.src.dir=test` trong `project.properties` và tạo thư mục `test/`. Kiểm tra bằng XSD `j2se-project3.xsd` của NetBeans 21: `data XSD valid: True`; build Ant vẫn thành công.
 
 ## 10. Việc nhóm cần làm tiếp trước khi nộp (chưa làm được trên 1 máy)
 
