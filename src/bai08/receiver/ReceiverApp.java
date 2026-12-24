@@ -56,6 +56,39 @@ public final class ReceiverApp {
         public List<InetSocketAddress> peers = new ArrayList<>();
         /** Cổng nhận ANNOUNCE/DISCOVER unicast (mặc định 15050). */
         public int unicastPort = Protocol.UNICAST_PORT;
+        /** Nhận log thay cho console (dùng cho giao diện UI). */
+        public java.util.function.Consumer<String> logListener;
+        /** Nhận sự kiện có thông báo hợp lệ mới (dùng cho giao diện UI). */
+        public MessageListener messageListener;
+    }
+
+    /** Thông báo hợp lệ vừa được hiển thị. */
+    public static final class ReceivedMessage {
+        public final long timeMs;
+        public final int channel;
+        public final String sourceIp;
+        public final int seq;
+        public final int messageId;
+        public final boolean pinned;
+        public final boolean late;
+        public final String text;
+
+        public ReceivedMessage(long timeMs, int channel, String sourceIp, int seq, int messageId,
+                boolean pinned, boolean late, String text) {
+            this.timeMs = timeMs;
+            this.channel = channel;
+            this.sourceIp = sourceIp;
+            this.seq = seq;
+            this.messageId = messageId;
+            this.pinned = pinned;
+            this.late = late;
+            this.text = text;
+        }
+    }
+
+    /** Nhận thông báo mới cho giao diện UI. */
+    public interface MessageListener {
+        void onMessage(ReceivedMessage message);
     }
 
     private static final int MAX_SEEN_IDS_PER_SOURCE = 4096;
@@ -102,7 +135,10 @@ public final class ReceiverApp {
     private final int replyPort;
     private final boolean replyPortFallback;
     private Thread receiveThread;
+    private final java.util.function.Consumer<String> logListener;
+    private final MessageListener messageListener;
     private volatile boolean running = true;
+    private volatile boolean shutDownDone;
 
     // Bộ đếm toàn cục (bảo vệ bởi stateLock)
     private long wrongIdCount;
@@ -111,6 +147,8 @@ public final class ReceiverApp {
 
     public ReceiverApp(Options opt, NetworkInterface nif) throws IOException {
         this.nif = nif;
+        this.logListener = opt.logListener;
+        this.messageListener = opt.messageListener;
         String tr = opt.transport == null ? "multicast" : opt.transport.trim().toLowerCase(Locale.ROOT);
         if (!tr.equals("multicast") && !tr.equals("unicast") && !tr.equals("both")) {
             throw new IOException("Phuong thuc khong hop le: " + opt.transport
@@ -191,15 +229,30 @@ public final class ReceiverApp {
     }
 
     private void print(String msg) {
+        java.util.function.Consumer<String> l = logListener;
+        if (l != null) {
+            l.accept(msg);
+            return;
+        }
         synchronized (printLock) {
             System.out.println(msg);
             System.out.flush();
         }
     }
 
+    /** Khởi động luồng nhận gói. Gọi một lần sau khi tạo. */
+    public void startServices() {
+        synchronized (this) {
+            if (receiveThread != null) {
+                return;
+            }
+            startReceiveThread();
+        }
+    }
+
     public void run() {
         printBanner();
-        startReceiveThread();
+        startServices();
 
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         while (running) {
@@ -438,13 +491,18 @@ public final class ReceiverApp {
             if (csv != null) {
                 csv.row(now, channel, srcIp, seq, msgId, pinned ? 1 : 0, late ? "LATE" : "OK", text);
             }
+            MessageListener ml = messageListener;
+            if (ml != null) {
+                ml.onMessage(new ReceivedMessage(now, channel, srcIp, seq, msgId, pinned, late, text));
+            }
         }
     }
 
     // ------------------------------------------------------------------
     // Vào / rời kênh
     // ------------------------------------------------------------------
-    private void joinChannel(int ch) {
+    /** Vào kênh 1..3 (dùng cho UI và lệnh /join). */
+    public void joinChannel(int ch) {
         if (ch < Protocol.FIRST_CHANNEL || ch > Protocol.LAST_CHANNEL) {
             print("[LOI] Ma kenh phai la 1, 2 hoac 3");
             return;
@@ -476,7 +534,8 @@ public final class ReceiverApp {
         }
     }
 
-    private void leaveChannel(int ch) {
+    /** Rời kênh 1..3 (dùng cho UI và lệnh /leave). */
+    public void leaveChannel(int ch) {
         if (ch < Protocol.FIRST_CHANNEL || ch > Protocol.LAST_CHANNEL) {
             print("[LOI] Ma kenh phai la 1, 2 hoac 3");
             return;
@@ -510,7 +569,8 @@ public final class ReceiverApp {
     // ------------------------------------------------------------------
     // Khám phá nguồn phát
     // ------------------------------------------------------------------
-    private void discover() {
+    /** Gửi DISCOVER và chờ trả lời 2 giây (dùng cho UI và lệnh /discover). */
+    public void discover() {
         synchronized (discoverLock) {
             drainReplies();
             long now = System.currentTimeMillis();
@@ -728,7 +788,12 @@ public final class ReceiverApp {
         print(sb.toString());
     }
 
-    private void shutdown() {
+    /** Dừng Receiver, rời kênh và đóng socket. Gọi được nhiều lần. */
+    public void shutdown() {
+        if (shutDownDone) {
+            return;
+        }
+        shutDownDone = true;
         running = false;
         if (mcSock != null) {
             for (int ch = Protocol.FIRST_CHANNEL; ch <= Protocol.LAST_CHANNEL; ch++) {
@@ -751,5 +816,120 @@ public final class ReceiverApp {
             csv.close();
         }
         print("[THOAT] Receiver da dung.");
+    }
+
+    // ------------------------------------------------------------------
+    // API trạng thái cho giao diện UI
+    // ------------------------------------------------------------------
+    public boolean isJoined(int ch) {
+        synchronized (stateLock) {
+            return states[ch].joined;
+        }
+    }
+
+    public long getReceived(int ch) {
+        synchronized (stateLock) {
+            return states[ch].received;
+        }
+    }
+
+    public long getLost(int ch) {
+        synchronized (stateLock) {
+            return states[ch].lost;
+        }
+    }
+
+    public long getDuplicates(int ch) {
+        synchronized (stateLock) {
+            return states[ch].duplicates;
+        }
+    }
+
+    public long getLate(int ch) {
+        synchronized (stateLock) {
+            return states[ch].late;
+        }
+    }
+
+    public int getLastSeq(int ch) {
+        synchronized (stateLock) {
+            return states[ch].lastSeq;
+        }
+    }
+
+    public long getTotalReceived() {
+        synchronized (stateLock) {
+            long n = 0;
+            for (int ch = Protocol.FIRST_CHANNEL; ch <= Protocol.LAST_CHANNEL; ch++) {
+                n += states[ch].received;
+            }
+            return n;
+        }
+    }
+
+    public long getTotalLost() {
+        synchronized (stateLock) {
+            long n = 0;
+            for (int ch = Protocol.FIRST_CHANNEL; ch <= Protocol.LAST_CHANNEL; ch++) {
+                n += states[ch].lost;
+            }
+            return n;
+        }
+    }
+
+    public long getTotalDuplicates() {
+        synchronized (stateLock) {
+            long n = 0;
+            for (int ch = Protocol.FIRST_CHANNEL; ch <= Protocol.LAST_CHANNEL; ch++) {
+                n += states[ch].duplicates;
+            }
+            return n;
+        }
+    }
+
+    public long getTotalLate() {
+        synchronized (stateLock) {
+            long n = 0;
+            for (int ch = Protocol.FIRST_CHANNEL; ch <= Protocol.LAST_CHANNEL; ch++) {
+                n += states[ch].late;
+            }
+            return n;
+        }
+    }
+
+    public long getWrongIdCount() {
+        synchronized (stateLock) {
+            return wrongIdCount;
+        }
+    }
+
+    public long getBadFormatCount() {
+        synchronized (stateLock) {
+            return badFormatCount;
+        }
+    }
+
+    public int getReplyPort() {
+        return replyPort;
+    }
+
+    public int getUnicastPort() {
+        return unicastPort;
+    }
+
+    public boolean isUnicastReceiving() {
+        return uniSock != null;
+    }
+
+    public String getTransportLabel() {
+        return transportLabel();
+    }
+
+    public String getDiscoverPeersText() {
+        return NetUtils.describePeers(discoverPeers);
+    }
+
+    public String getInterfaceText() {
+        return NetUtils.describe(nif);
     }
 }

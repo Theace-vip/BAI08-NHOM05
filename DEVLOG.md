@@ -70,7 +70,17 @@ Ghi lại quá trình làm bài theo thứ tự thời gian (ngày 2026-12-23). 
 - **Phát hiện khi chạy thử:** socket unicast gửi tới cổng 5050 không tới được Java Receiver trên Windows vì dịch vụ hệ thống `CDPSvc` đang giữ UDP `0.0.0.0:5050`; multicast vẫn nhận bình thường. **Sửa:** chuyển kênh unicast sang cổng riêng `15050` (`Protocol.UNICAST_PORT`, đổi bằng `--port`).
 - Kiểm chứng cục bộ (chưa có Tailscale trên máy phát triển): Python gửi ANNOUNCE unicast → Java Receiver nhận đủ 3 kênh; Python gửi DISCOVER unicast → Java Sender trả lời `M051` type 3 đúng tên; Java Sender + Java Receiver chế độ unicast cùng máy (hai cổng 15055/15050) nhận đủ 3 kênh và `/discover` thấy nguồn; chế độ multicast mặc định vẫn nhận đủ 3 kênh và `/discover` bình thường. Chạy lại trên 3 máy qua Tailscale thật cần nhóm thực hiện trước khi nộp.
 
-## 9. Việc nhóm cần làm tiếp trước khi nộp (chưa làm được trên 1 máy)
+## 9. Giao diện đồ họa và tách thư mục server/client (2026-12-24)
+
+- Thêm giao diện Java Swing (`bai08.ui`) không dùng thư viện ngoài: `Theme`, `UiKit` (panel bo góc, nút chuyển sắc, nút bật/tắt dạng viên thuốc, badge, thẻ thống kê, ô nhập, combobox, thanh cuộn tối), `ConnectFrame`, `SenderFrame`, `ReceiverFrame`, `UiApp`.
+- **Màn hình Kết nối** chạy trước khi vào ứng dụng: chọn Server/Client, phương thức Tailscale · Unicast / LAN · Multicast / Both, nhập IP Tailscale (`--peers`), cổng unicast (mặc định 15050), card mạng (tự động ưu tiên Tailscale) và tên máy phát; hiển thị trạng thái IP Tailscale `100.x` của máy.
+- **Dashboard Server**: soạn thông báo phát 3 kênh, ghim/bỏ ghim, TTL, loopback, thẻ thống kê theo kênh, nhật ký. **Dashboard Client**: bật/tắt kênh, bảng tin dạng thẻ (màu kênh, nhãn GHIM/ĐẾN MUỘN), thống kê nhận/mất/trùng/muộn/sai M051/sai định dạng, nút Khám phá nguồn (DISCOVER), nhật ký.
+- `SenderApp`/`ReceiverApp` được bổ sung API cho UI (`startServices`, `sendMessage`, `pinMessage`, `joinChannel`, `leaveChannel`, `discover`, listener log + message, getter trạng thái, `shutdown` gọi nhiều lần an toàn). Chế độ console cũ giữ nguyên; `Main` không có tham số → mở UI, có thêm `ui [server|client]` và `menu`.
+- Tách thư mục bật riêng: `server/` (`run-server.bat|sh`, README) và `client/` (`run-client.bat|sh`, README).
+- Tinh chỉnh sau khi chụp thử giao diện: `findTailscaleInterface` chỉ nhận card có IP `100.64.0.0/10` (tránh nhận nhầm card Tailscale chỉ có link-local 169.254 khi chưa đăng nhập); giảm padding/font thẻ thống kê để không cắt chữ ở sidebar; đẩy footer màn hình Kết nối xuống đáy thẻ.
+- Kiểm chứng: build Ant thành công; script chụp ảnh (`Robot`) mở thật ConnectFrame (server/client), SenderFrame + ReceiverFrame ở chế độ unicast, gửi/nhận/ghim thật và lưu 4 ảnh kiểm tra; kiểm tra lại console multicast (3 kênh, DISCOVER, pin, status) và unicast (lọc kênh, DISCOVER) đều đạt.
+
+## 10. Việc nhóm cần làm tiếp trước khi nộp (chưa làm được trên 1 máy)
 
 1. Chạy lại các kịch bản trên **3 máy vật lý cùng LAN**, chụp ảnh có hostname/IP + đồng hồ (`TCxx-mayA/B/C.png`), lưu pcapng thật vào `logs/`; điền cột "Kết quả 3 máy" trong `TEST_PLAN.md`.
 2. Chạy TC08 bằng **Clumsy 15%** (hoặc `tc netem loss 15%`) trên máy thật, 3 lần, ghi tỉ lệ mất thực tế đo từ số thứ tự; cập nhật bảng số liệu và nhận xét.

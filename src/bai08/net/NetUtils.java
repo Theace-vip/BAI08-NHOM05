@@ -124,20 +124,30 @@ public final class NetUtils {
         return false;
     }
 
-    /** Tìm card mạng Tailscale đang bật (nếu có), ưu tiên card có IPv4 thường. */
-    public static NetworkInterface findTailscaleInterface() throws SocketException {
-        NetworkInterface fallback = null;
-        for (NetworkInterface ni : usableInterfaces(false, true)) {
-            if (isTailscale(ni)) {
-                if (hasNonLinkLocalIpv4(ni)) {
-                    return ni;
-                }
-                if (fallback == null) {
-                    fallback = ni;
-                }
+    /** IPv4 Tailscale (100.64.0.0/10) của card mạng; null nếu card chưa có IP Tailscale. */
+    public static String tailscaleIpv4(NetworkInterface ni) {
+        if (ni == null) {
+            return null;
+        }
+        for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+            if (ia.getAddress() instanceof Inet4Address && isTailscaleIp(ia.getAddress())) {
+                return ia.getAddress().getHostAddress();
             }
         }
-        return fallback;
+        return null;
+    }
+
+    /**
+     * Tìm card mạng Tailscale đã có IP 100.64.0.0/10 (đã đăng nhập và kết nối Tailscale).
+     * Trả về null nếu Tailscale chưa sẵn sàng hoặc card chỉ có IPv4 link-local 169.254.x.x.
+     */
+    public static NetworkInterface findTailscaleInterface() throws SocketException {
+        for (NetworkInterface ni : usableInterfaces(false, true)) {
+            if (isTailscale(ni) && tailscaleIpv4(ni) != null) {
+                return ni;
+            }
+        }
+        return null;
     }
 
     /**
@@ -209,6 +219,25 @@ public final class NetUtils {
             sb.append(" (loopback)");
         }
         return sb.toString();
+    }
+
+    /** IPv4 đầu tiên (ưu tiên không link-local) của card mạng; null nếu không có. */
+    public static String firstIpv4(NetworkInterface ni) {
+        if (ni == null) {
+            return null;
+        }
+        String linkLocal = null;
+        for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+            if (ia.getAddress() instanceof Inet4Address) {
+                if (!ia.getAddress().isLinkLocalAddress()) {
+                    return ia.getAddress().getHostAddress();
+                }
+                if (linkLocal == null) {
+                    linkLocal = ia.getAddress().getHostAddress();
+                }
+            }
+        }
+        return linkLocal;
     }
 
     private static String names(List<NetworkInterface> list) {

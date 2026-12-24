@@ -57,6 +57,8 @@ public final class SenderApp {
         public List<InetSocketAddress> peers = new ArrayList<>();
         /** Cổng nghe DISCOVER unicast (mặc định 15050). */
         public int unicastPort = Protocol.UNICAST_PORT;
+        /** Nhận log thay cho console (dùng cho giao diện UI). */
+        public java.util.function.Consumer<String> logListener;
     }
 
     private static final class PinnedMessage {
@@ -96,6 +98,8 @@ public final class SenderApp {
 
     private final int initialTtl;
     private final boolean initialLoopback;
+    private final java.util.function.Consumer<String> logListener;
+    private volatile boolean shutDownDone;
 
     private volatile int ttl;
     private volatile boolean loopback;
@@ -112,6 +116,7 @@ public final class SenderApp {
 
     public SenderApp(Options opt, NetworkInterface nif) throws IOException {
         this.nif = nif;
+        this.logListener = opt.logListener;
         String tr = opt.transport == null ? "multicast" : opt.transport.trim().toLowerCase(Locale.ROOT);
         if (!tr.equals("multicast") && !tr.equals("unicast") && !tr.equals("both")) {
             throw new IOException("Phuong thuc khong hop le: " + opt.transport
@@ -216,21 +221,35 @@ public final class SenderApp {
     }
 
     private void print(String msg) {
+        java.util.function.Consumer<String> l = logListener;
+        if (l != null) {
+            l.accept(msg);
+            return;
+        }
         synchronized (printLock) {
             System.out.println(msg);
             System.out.flush();
         }
     }
 
+    /** Khởi động các luồng nền (nghe DISCOVER, hẹn giờ ghim). Gọi một lần sau khi tạo. */
+    public void startServices() {
+        synchronized (this) {
+            if (scheduler != null) {
+                return;
+            }
+            startControlListener();
+            scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "pin-scheduler");
+                t.setDaemon(true);
+                return t;
+            });
+        }
+    }
+
     public void run() {
         printBanner();
-        startControlListener();
-
-        scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "pin-scheduler");
-            t.setDaemon(true);
-            return t;
-        });
+        startServices();
 
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         while (running) {
@@ -517,39 +536,134 @@ public final class SenderApp {
 
     private void setTtl(String arg) {
         try {
-            int value = Integer.parseInt(arg);
-            if (value < 0 || value > 255) {
-                print("[LOI] TTL phai trong khoang 0..255");
-                return;
-            }
+            applyTtl(Integer.parseInt(arg));
+        } catch (NumberFormatException e) {
+            print("[LOI] Cu phap: /ttl <0..255>");
+        }
+    }
+
+    /** Đặt TTL cho socket gửi multicast; trả về true nếu thành công. */
+    public boolean applyTtl(int value) {
+        if (value < 0 || value > 255) {
+            print("[LOI] TTL phai trong khoang 0..255");
+            return false;
+        }
+        try {
             sendSock.setTimeToLive(value);
             ttl = value;
             print("[TTL] Da dat TTL = " + value + " cho socket gui multicast.");
-        } catch (NumberFormatException e) {
-            print("[LOI] Cu phap: /ttl <0..255>");
+            return true;
         } catch (IOException e) {
             print("[LOI] Khong dat duoc TTL: " + e.getMessage());
+            return false;
         }
     }
 
     private void setLoopback(String arg) {
         String v = arg.toLowerCase(Locale.ROOT);
-        boolean value;
         if (v.equals("on") || v.equals("true") || v.equals("1")) {
-            value = true;
+            applyLoopback(true);
         } else if (v.equals("off") || v.equals("false") || v.equals("0")) {
-            value = false;
+            applyLoopback(false);
         } else {
             print("[LOI] Cu phap: /loopback <on|off>");
-            return;
         }
+    }
+
+    /** Bật/tắt loopback multicast; trả về true nếu thành công. */
+    public boolean applyLoopback(boolean value) {
         try {
             NetUtils.setMulticastLoopback(sendSock, value);
             loopback = value;
             print("[LOOPBACK] Da bat/tat loopback multicast: " + (value ? "on" : "off"));
+            return true;
         } catch (IOException e) {
             print("[LOI] Khong doi duoc loopback: " + e.getMessage());
+            return false;
         }
+    }
+
+    // ------------------------------------------------------------------
+    // API cho giao diện UI
+    // ------------------------------------------------------------------
+    /** Phát một thông báo tới cả 3 kênh. */
+    public void sendMessage(String text) {
+        broadcastNew(text);
+    }
+
+    /** Đặt thông báo ghim (phát ngay và lặp mỗi 10 giây). */
+    public void pinMessage(String text) {
+        doPin(text);
+    }
+
+    /** Bỏ thông báo ghim. */
+    public void unpinMessage() {
+        doUnpin();
+    }
+
+    public String getSenderName() {
+        return senderName;
+    }
+
+    public long getSourceId() {
+        return sourceId;
+    }
+
+    public long getChannelPackets(int ch) {
+        return chPackets[ch].get();
+    }
+
+    public long getChannelBytes(int ch) {
+        return chBytes[ch].get();
+    }
+
+    public int getLastSeq(int ch) {
+        return seq[ch].get();
+    }
+
+    public long getTotalPackets() {
+        return totalPackets.get();
+    }
+
+    public long getTotalBytes() {
+        return totalBytes.get();
+    }
+
+    public double getElapsedSeconds() {
+        return Math.max(1L, System.currentTimeMillis() - startMs) / 1000.0;
+    }
+
+    public boolean isPinned() {
+        return pinned != null;
+    }
+
+    public String getPinnedText() {
+        PinnedMessage p = pinned;
+        return p == null ? "" : p.text;
+    }
+
+    public String getTransportLabel() {
+        return transportLabel();
+    }
+
+    public String getPeersText() {
+        return useUnicast ? NetUtils.describePeers(peers) : "(khong co)";
+    }
+
+    public String getInterfaceText() {
+        return NetUtils.describe(nif);
+    }
+
+    public int getTtl() {
+        return ttl;
+    }
+
+    public boolean isLoopback() {
+        return loopback;
+    }
+
+    public int getUnicastPort() {
+        return unicastPort;
     }
 
     private void printStatus() {
@@ -588,7 +702,12 @@ public final class SenderApp {
         return one.length() > 40 ? one.substring(0, 40) + "..." : one;
     }
 
-    private void shutdown() {
+    /** Dừng Sender, đóng socket. Gọi được nhiều lần. */
+    public void shutdown() {
+        if (shutDownDone) {
+            return;
+        }
+        shutDownDone = true;
         running = false;
         synchronized (pinLock) {
             if (pinTask != null) {

@@ -39,9 +39,12 @@ BAI08-NHOM05/
 │  ├─ net/NetUtils.java                  Liệt kê/chọn card mạng, loopback multicast
 │  ├─ sender/SenderApp.java              Phát 3 kênh, ghim 10 giây, trả lời DISCOVER
 │  ├─ receiver/ReceiverApp.java          Vào/rời kênh, đếm mất/trùng, lọc sai nhận dạng, DISCOVER
+│  ├─ ui/                                Giao diện Swing: ConnectFrame, SenderFrame, ReceiverFrame, UiApp
 │  └─ util/                              Ghi log CSV, định dạng thời gian
+├─ server/                               Thư mục bật riêng Server (Máy phát): run-server.bat / .sh + README
+├─ client/                               Thư mục bật riêng Client (Máy nhận): run-client.bat / .sh + README
 ├─ scripts/
-│  ├─ run-sender.bat / .sh, run-receiver.bat / .sh   Chạy nhanh trên từng máy
+│  ├─ run-sender.bat / .sh, run-receiver.bat / .sh   Chạy console trên từng máy
 │  ├─ build-javac.bat / .sh              Build dự phòng không cần NetBeans
 │  ├─ tools/send_wrong_id.py             Gửi gói sai nhận dạng / sai định dạng (TC04)
 │  ├─ tools/loss_sender.py               Bộ phát M051 giả lập mất gói 15% (TC08)
@@ -74,9 +77,46 @@ bash scripts/build-javac.sh
 ```
 Kết quả: `dist/BAI08-NHOM05.jar`.
 
+## 4B. Giao diện đồ họa (UI) — khuyến nghị
+
+Dự án có giao diện đồ họa Java Swing (không cần thư viện ngoài) và **tách 2 thư mục bật riêng**:
+
+| Vai trò | Windows | Linux/macOS |
+|---|---|---|
+| **Server · Máy phát** | nhấp đôi `server\run-server.bat` | `bash server/run-server.sh` |
+| **Client · Máy nhận** | nhấp đôi `client\run-client.bat` | `bash client/run-client.sh` |
+
+(Cần build `dist/BAI08-NHOM05.jar` trước bằng NetBeans Clean and Build hoặc `scripts\build-javac.bat`.) Có thể mở trực tiếp từ dòng lệnh: `java -jar dist\BAI08-NHOM05.jar` (màn hình kết nối), `... ui server`, `... ui client`.
+
+### Màn hình Kết nối (Connect IP Tailscale)
+
+1. Chọn vai trò **Server · Máy phát** hoặc **Client · Máy nhận**.
+2. Chọn phương thức: **Tailscale · Unicast** (máy ở xa), **LAN · Multicast** (cùng mạng) hoặc **Cả hai · Both**.
+3. Khi dùng Tailscale: nhập **IP Tailscale** (dạng `100.x.y.z`, nhiều IP cách nhau bằng dấu phẩy) — Server nhập IP các máy nhận, Client nhập IP máy phát; giữ cổng `15050` (đổi được) và chọn card mạng (mặc định **Tự động — ưu tiên Tailscale**).
+4. Khung trạng thái cho biết máy đã có IP Tailscale `100.x` hay chưa (cảnh báo vàng nếu chưa bật Tailscale).
+5. Bấm **Kết nối →**.
+
+### Dashboard Server (Máy phát)
+
+- **Soạn thông báo**: nhập nội dung, bấm **Phát tới 3 kênh** (hoặc `Ctrl + Enter`).
+- **Thông báo ghim**: nhập nội dung, bấm **Ghim** (lặp mỗi 10 giây, chống trùng theo `messageId`), **Bỏ ghim** để dừng.
+- **Thiết lập multicast**: đổi **TTL** (0–255) và bật/tắt **Loopback**.
+- Thẻ thống kê: tổng gói, tổng byte, băng thông, trạng thái ghim và số gói/byte/seq của từng kênh 1–3; khung **Nhật ký hoạt động**.
+
+### Dashboard Client (Máy nhận)
+
+- Nút **Kênh 1 / Kênh 2 / Kênh 3** để vào/rời kênh khi đang chạy, **Nghe tất cả** để vào cả 3 kênh.
+- **Bảng tin**: thẻ thông báo theo kênh (màu riêng), thời gian, IP nguồn, seq, nhãn `GHIM` / `ĐẾN MUỘN`.
+- Thẻ thống kê: đã nhận, mất (kèm tỉ lệ %), trùng, đến muộn, sai nhận dạng `M051`, sai định dạng.
+- **Khám phá nguồn** gửi DISCOVER (chờ 2 giây) và hiện danh sách nguồn phát trong mục **Nguồn phát hiện được**; khung **Nhật ký** ghi sự kiện.
+
+Chế độ dòng lệnh/console cũ (`scripts\run-sender.bat`, `scripts\run-receiver.bat`, `sender`/`receiver`) vẫn giữ nguyên cho kiểm thử tự động.
+
 ## 5. Chạy trên 3 máy (demo chính thức)
 
 ### Bước 1 — Chuẩn bị mỗi máy
+
+(Cách nhanh nhất: bật `server\run-server.bat` ở máy phát và `client\run-client.bat` ở máy nhận, chọn **LAN · Multicast** ở màn hình Kết nối.)
 
 Ghi lại hostname, IP, tên card mạng (`ipconfig` trên Windows hoặc `ip addr` trên Linux). Mở cổng UDP 5050 và 5051 trên Windows (PowerShell/CMD quyền Administrator):
 
@@ -121,6 +161,8 @@ Kiểm tra máy đã vào nhóm multicast:
 Tailscale **không chuyển tiếp multicast** giữa các máy. Vì vậy chương trình có thêm phương thức **unicast** cho Tailscale: gói `M051` giữ nguyên định dạng, chỉ đổi đích gửi thành IP Tailscale của từng máy, cổng `15050` (tách khỏi 5050 vì Windows có dịch vụ hệ thống `CDPSvc` chiếm UDP 5050, làm gói unicast tới 5050 không tới được ứng dụng).
 
 ### Bước 1 — Cài và bật Tailscale trên cả 3 máy
+
+(Cách nhanh nhất: bật `server\run-server.bat` ở máy phát và `client\run-client.bat` ở máy nhận, chọn **Tailscale · Unicast**, nhập IP Tailscale như hướng dẫn ở mục 4B.)
 
 - Cài Tailscale, đăng nhập **cùng một tài khoản** (cùng tailnet) trên cả 3 máy.
 - Lấy IP Tailscale (dạng `100.x.y.z`):

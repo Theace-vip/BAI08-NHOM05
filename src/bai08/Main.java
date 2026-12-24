@@ -42,17 +42,26 @@ public final class Main {
 
         BufferedReader consoleIn = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         try {
-            String[] effective = args;
             if (args.length == 0) {
-                String mode = askMode(consoleIn);
-                if (mode == null) {
-                    return;
-                }
-                effective = new String[]{mode};
+                launchUi(null);
+                return;
             }
+            String[] effective = args;
             String mode = effective[0].toLowerCase(Locale.ROOT);
             List<String> rest = new ArrayList<>(Arrays.asList(effective).subList(1, effective.length));
-            if (mode.equals("sender") || mode.equals("s")) {
+            if (mode.equals("ui") || mode.equals("gui") || mode.equals("app")) {
+                launchUi(rest.isEmpty() ? null : rest.get(0));
+            } else if (mode.equals("menu")) {
+                String chosen = askMode(consoleIn);
+                if (chosen == null) {
+                    return;
+                }
+                if (chosen.equals("sender")) {
+                    runSender(new ArrayList<>(), consoleIn);
+                } else {
+                    runReceiver(new ArrayList<>(), consoleIn);
+                }
+            } else if (mode.equals("sender") || mode.equals("s")) {
                 runSender(rest, consoleIn);
             } else if (mode.equals("receiver") || mode.equals("r")) {
                 runReceiver(rest, consoleIn);
@@ -62,6 +71,15 @@ public final class Main {
             }
         } catch (Exception e) {
             System.err.println("[LOI] " + e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    private static void launchUi(String role) {
+        try {
+            bai08.ui.UiApp.launch(role);
+        } catch (java.awt.HeadlessException e) {
+            System.err.println("[LOI] Khong mo duoc giao dien (headless). Dung: sender|receiver ...");
             System.exit(1);
         }
     }
@@ -228,7 +246,9 @@ public final class Main {
 
     private static void usage() {
         System.out.println("Cach dung:");
-        System.out.println("  java -jar BAI08-NHOM05.jar");
+        System.out.println("  java -jar BAI08-NHOM05.jar                       (mo giao dien UI)");
+        System.out.println("  java -jar BAI08-NHOM05.jar ui [server|client]    (mo UI chon san vai tro)");
+        System.out.println("  java -jar BAI08-NHOM05.jar menu                  (menu console Sender/Receiver)");
         System.out.println("  java -jar BAI08-NHOM05.jar sender   [--iface <ten>] [--ttl 0|1] [--loopback on|off] [--name <ten>] [--log <file.csv>]");
         System.out.println("                                      [--transport multicast|unicast|both] [--peers <ip[:cong],...>] [--port <cong unicast, mac dinh 15050>]");
         System.out.println("  java -jar BAI08-NHOM05.jar receiver [--iface <ten>] [--log <file.csv>]");
