@@ -43,6 +43,7 @@ BAI08-NHOM05/
 │  └─ util/                              Ghi log CSV, định dạng thời gian
 ├─ server/                               Thư mục bật riêng Server (Máy phát): run-server.bat / .sh + README
 ├─ client/                               Thư mục bật riêng Client (Máy nhận): run-client.bat / .sh + README
+├─ release/                              Bản build sẵn BAI08-NHOM05.jar — chạy ngay sau khi clone, không cần build
 ├─ scripts/
 │  ├─ run-sender.bat / .sh, run-receiver.bat / .sh   Chạy console trên từng máy
 │  ├─ build-javac.bat / .sh              Build dự phòng không cần NetBeans
@@ -86,7 +87,7 @@ Dự án có giao diện đồ họa Java Swing (không cần thư viện ngoài
 | **Server · Máy phát** | nhấp đôi `server\run-server.bat` | `bash server/run-server.sh` |
 | **Client · Máy nhận** | nhấp đôi `client\run-client.bat` | `bash client/run-client.sh` |
 
-(Cần build `dist/BAI08-NHOM05.jar` trước bằng NetBeans Clean and Build hoặc `scripts\build-javac.bat`.) Có thể mở trực tiếp từ dòng lệnh: `java -jar dist\BAI08-NHOM05.jar` (màn hình kết nối), `... ui server`, `... ui client`.
+**Chạy ngay sau khi clone:** kho Git đã kèm bản build sẵn `release/BAI08-NHOM05.jar`, chỉ cần cài **Java 11 trở lên** (không bắt buộc NetBeans). Các script tự dùng `dist\BAI08-NHOM05.jar` nếu bạn đã build, chưa có thì dùng `release\BAI08-NHOM05.jar`. Muốn tự build: mở NetBeans → **Clean and Build**, hoặc chạy `scripts\build-javac.bat` (cần JDK 11+). Có thể mở trực tiếp từ dòng lệnh: `java -jar release\BAI08-NHOM05.jar` (màn hình kết nối), `... ui server`, `... ui client`.
 
 ### Màn hình Kết nối (Connect IP Tailscale)
 

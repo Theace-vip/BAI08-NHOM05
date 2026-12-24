@@ -7,7 +7,7 @@ Thư mục riêng để bật vai trò **Client · Máy nhận** bằng giao di�
 - Windows: nhấp đôi `run-client.bat` (hoặc chạy trong CMD).
 - Linux/macOS: `bash client/run-client.sh`.
 
-Chương trình cần `dist/BAI08-NHOM05.jar`: mở dự án trong NetBeans → **Clean and Build**, hoặc chạy `scripts/build-javac.bat`.
+Chỉ cần **Java 11+**; kho đã kèm bản build sẵn `release/BAI08-NHOM05.jar` nên chạy được ngay sau khi clone. Script tự dùng `dist/BAI08-NHOM05.jar` nếu bạn đã tự build (NetBeans Clean and Build hoặc `scripts/build-javac.bat`), chưa có thì dùng `release/`.
 
 ## Kết nối qua Tailscale (máy ở xa)
 
