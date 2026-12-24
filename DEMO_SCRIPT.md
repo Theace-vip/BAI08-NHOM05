@@ -50,42 +50,47 @@ Thứ tự chạy: TC01 → TC02 → TC05 → TC06 → TC04 → TC07 → TC08 (C
 - **Sai nhận dạng:** kiểm tra 4 byte đầu trước khi giải mã; gói sai bị loại và ghi log, không ảnh hưởng seq/mất gói.
 - **Sự cố đã gặp:** card Wi-Fi driver từ chối `IP_MULTICAST_IF` → cảnh báo và dùng card mặc định; cổng 5051 bận → cổng tạm ghi trong `replyPort`.
 
-## 3. Demo qua Tailscale (chế độ Tailscale · Unicast)
+## 3. Demo qua Tailscale — mô hình 1 Server + 2 Client
 
-> **Lưu ý:** Đề BT01 gốc yêu cầu multicast LAN (`239.255.5.1–3`). Tailscale không chuyển tiếp multicast, nên chế độ này là phần mở rộng cho các máy ở mạng khác nhau: gói `M051` và các kênh 1/2/3 giữ nguyên, nhưng truyền unicast trên cổng `15050`. **Riêng thí nghiệm TTL 0/1 + loopback và IGMP/multicast vẫn phải quay ở chế độ LAN** (có thể chạy trên 2 máy cùng Wi-Fi/hotspot hoặc dùng kết quả kiểm thử LAN trong `logs/`).
+> **Lưu ý:** Đề BT01 gốc yêu cầu multicast LAN (`239.255.5.1–3`). Tailscale không chuyển tiếp multicast, nên chế độ này là phần mở rộng cho các máy ở mạng khác nhau: gói `M051` và các kênh 1/2/3 giữ nguyên, nhưng truyền unicast trên cổng `15050`. **Riêng thí nghiệm TTL 0/1 + loopback và IGMP/multicast vẫn phải quay ở chế độ LAN** (nếu có 2 máy cùng Wi-Fi/hotspot) hoặc dùng kết quả kiểm thử LAN trong `logs/` và ghi rõ trong báo cáo.
+>
+> **Phân vai:** A = **1 Server** (máy phát); B, C = **2 máy Client**. Để đủ kịch bản bắt buộc "3 Receiver trên ít nhất 2 máy", trên B mở 2 cửa sổ Client (B1 cổng `15050`, B2 cổng `15051`); C mở 1 cửa sổ (C1 cổng `15050`). Vẫn chỉ có 1 Server.
 
 ### 3.1. Chuẩn bị
 
-- 3 máy A, B, C đã đăng nhập cùng một tailnet; lấy IP bằng `tailscale ip -4` (`100.x.y.z`). Ping thử: `ping <IP Tailscale máy kia>`.
-- Firewall (CMD Admin) trên cả 3 máy: `netsh advfirewall firewall add rule name="BAI08-TS" dir=in action=allow protocol=UDP localport=15050-15052,5051`
-- Vai trò: A là Server; B mở **2 Receiver** (B1 cổng `15050`, B2 cổng `15051`); C mở **1 Receiver** (C1 cổng `15050`) + 1 cổng dự phòng `15051` cho máy vào sau. Đây là 3 Receiver trên 2 máy.
+- 3 máy A, B, C đã đăng nhập cùng một tailnet; lấy IP bằng `tailscale ip -4` (`100.x.y.z`). Thử `ping <IP Tailscale máy kia>`.
+- Firewall (CMD Admin) trên cả 3 máy: `netsh advfirewall firewall add rule name="BAI08-TS" dir=in action=allow protocol=UDP localport=15050-15051,5051`
 - Wireshark trên A/B lọc `udp.port == 15050` hoặc `udp.port == 5051` (DISCOVER/trả lời). Không có IGMP.
+- B chạy 2 cửa sổ Client: nhấp `client\run-client.bat` hai lần; cửa sổ thứ hai nhập cổng `15051`.
 
-### 3.2. Kết nối UI
+### 3.2. Kết nối UI (chọn Tailscale · Unicast)
 
-- **A — Server · Máy phát → Tailscale · Unicast**
-  - `IP TAILSCALE CÁC MÁY NHẬN`: `100.x.B:15050, 100.x.B:15051, 100.x.C:15050, 100.x.C:15051` (đủ 4 đích để mở máy vào sau).
-  - `CỔNG UNICAST`: `15050`; `TÊN MÁY PHÁT`: `Sender@May-A`.
-- **B1 — Client · Máy nhận → Tailscale · Unicast**: `IP TAILSCALE MÁY PHÁT`: `100.x.A:15050`; `CỔNG UNICAST`: `15050`.
-- **B2 — Client · Máy nhận → Tailscale · Unicast**: `IP TAILSCALE MÁY PHÁT`: `100.x.A:15050`; `CỔNG UNICAST`: `15051`.
-- **C1 — Client · Máy nhận → Tailscale · Unicast**: `IP TAILSCALE MÁY PHÁT`: `100.x.A:15050, 100.x.B:15060` (A + Sender phụ cho DISCOVER); `CỔNG UNICAST`: `15050`.
-- C2 (mở sau, cổng `15051`) — cũng nhập `100.x.A:15050`; chỉ dùng cho TC03/TC05.
-- Ô **Card mạng**: để `Tự động (ưu tiên Tailscale)` hoặc chọn card Tailscale; có thể mở danh sách để thấy NetworkInterface.
+| Máy | Vai trò | IP TAILSCALE | CỔNG UNICAST |
+|---|---|---|---|
+| A | Server · Máy phát (`Sender@May-A`) | `100.x.B:15050, 100.x.B:15051, 100.x.C:15050` | `15050` |
+| B1 | Client · Máy nhận | `100.x.A:15050` | `15050` |
+| B2 (mở khi cần) | Client · Máy nhận | `100.x.A:15050` | `15051` |
+| C1 | Client · Máy nhận | `100.x.A:15050` | `15050` |
 
-### 3.3. Trình tự demo (giống mục 1, thay cổng/tool)
+- Ô **Card mạng**: để `Tự động (ưu tiên Tailscale)` hoặc chọn card Tailscale (có thể mở danh sách để thấy NetworkInterface).
+- B2 dùng cho TC01 và các bước cần máy vào sau (TC03, TC05, TC08): đóng/mở lại cửa sổ B2 khi cần, luôn giữ cổng `15051`.
+
+### 3.3. Trình tự demo
 
 | Bước | Thao tác trên Tailscale | Quan sát / chụp |
 |---|---|---|
-| TC01 | B1 nghe kênh 1,2; B2 nghe 2,3; C1 nghe 1,3. A phát TB1–TB3. | Mỗi cửa sổ nhận 6 gói, đúng kênh; Wireshark A thấy 4 bản unicast mỗi thông báo (3 kênh × 4 đích) |
-| TC03 | Sau TB3, mở C2 cổng `15051`, chọn Nghe tất cả. A phát TB4. | C2 log `bắt đầu từ seq 4 → đã bỏ lỡ 3 gói`; MẤT = 0 |
-| TC02 | B1 đang nghe 1,2: A phát `Truoc khi roi` → B1 tắt Kênh 2 → A phát `Sau khi roi` → B1 bật Kênh 2 → A phát `Sau khi vao lai`. | Log rời/vào kênh; báo bỏ lỡ đúng số gói A phát lúc rời |
-| TC04 | Chạy `python scripts\tools\send_wrong_id.py --unicast-to 100.x.B:15050,100.x.B:15051,100.x.C:15050` | B1: SAI NHẬN DẠNG = 2, SAI ĐỊNH DẠNG = 1; log ghi `SAI NHAN DANG UNICAST`; A phát tiếp vẫn nhận, MẤT = 0 |
-| TC05 | A bấm Ghim; chờ 10 giây; mở thêm Receiver trên cổng chưa dùng (ví dụ C cổng `15051`), chọn Kênh 1. | B1/B2 thấy TRÙNG tăng, log `[TRUNG]`; máy mới nhận thẻ GHIM trong ≤10 giây |
-| TC06 | Mở Sender phụ tại B: `Server · Tailscale · Unicast`, cổng `15060`, peers `100.x.B:15050`, tên `Sender@May-B`. Trên C1 bấm **Khám phá nguồn**. | Ô Nguồn phát hiện được có 2 dòng: IP máy A (`Sender@May-A`) và IP máy B (`Sender@May-B`); Wireshark thấy DISCOVER unicast tới `A:15050`, `B:15060` và reply unicast về C1:5051 |
-| TC08 | Clumsy trên máy nhận B: lọc `udp.DstPort == 15050`, Drop 15%; hoặc `python scripts\tools\loss_sender.py --unicast-to 100.x.C:15051 --count 40 --interval 0.1 --loss 15 --seed 5`. Để xem bảng mất theo kênh: đóng C2, chạy console `scripts\run-receiver.bat --transport unicast --port 15051 --peers 100.x.A:15050 --iface <card>`, gõ `/join 1 2 3`, gửi xong gõ `/list`. | Bảng Nhận/Mất/Trùng từng kênh; tỉ lệ mất thực tế; chụp Clumsy + `/list` |
-| TTL/loopback | **Không chạy trên Tailscale** — chuyển sang LAN · Multicast theo mục 1 (TC07) và ghi rõ trong báo cáo. | Ảnh Wireshark LAN + bảng quan sát 4 trường hợp |
+| TC01 | Mở B1, B2, C1. B1 nghe Kênh 1, 2; B2 nghe Kênh 2, 3; C1 nghe Kênh 1, 3. A phát TB1–TB3. | Mỗi cửa sổ nhận đúng 6 gói, không nhận kênh không chọn. Wireshark A: mỗi thông báo thành 3 đích × 3 kênh = 9 gói unicast. Chụp 3 cửa sổ (3 Receiver trên 2 máy Client) |
+| TC03 | Đóng B2. Sau khi A đã phát xong TB3, mở lại B2 cổng `15051`, bấm **Nghe tất cả**. A phát TB4. | B2 log `bắt đầu từ seq 4 → đã bỏ lỡ 3 gói`; nhận seq 4 ×3 kênh; MẤT = 0 |
+| TC02 | B1 đang nghe 1, 2: A phát `Truoc khi roi` → B1 tắt **Kênh 2** → A phát `Sau khi roi` → B1 bật lại **Kênh 2** → A phát `Sau khi vao lai`. | Log rời/vào kênh; báo bỏ lỡ đúng số gói A phát lúc rời; không khởi động lại chương trình |
+| TC04 | Chạy: `python scripts\tools\send_wrong_id.py --unicast-to 100.x.B:15050,100.x.B:15051,100.x.C:15050` | Các cửa sổ đang chạy: SAI NHẬN DẠNG = 2, SAI ĐỊNH DẠNG = 1 (gói unicast gửi tới từng máy nên không phụ thuộc kênh đã vào); log `SAI NHAN DANG UNICAST`; A phát tiếp vẫn nhận, MẤT = 0 |
+| TC05 | A nhập nội dung ô **Ghim** → bấm **Ghim**. Chờ 10 giây. Đóng B2, mở lại B2 (cổng `15051`), bật Kênh 1. | B1/C1: thẻ GHIM hiện 1 lần/kênh; sau 10 giây **TRÙNG** tăng, log `[TRUNG]`, không thêm thẻ mới; B2 nhận thẻ **GHIM** trong ≤10 giây. Xong bấm **Bỏ ghim** |
+| TC06 | Trên C1 bấm **Khám phá nguồn** (chỉ có 1 Server). | Ô Nguồn phát hiện được có 1 dòng: `IP 100.x.A | Cong multicast 5050 | Kenh 1,2,3 | Ten: Sender@May-A`. Wireshark: DISCOVER unicast C→A:15050, reply unicast A→C:5051 |
+| TC08 | Đóng B2. Chạy console trên B: `scripts\run-receiver.bat --transport unicast --port 15051 --peers 100.x.A:15050 --iface <card>`, gõ `/join 1 2 3`. Bật Clumsy trên B: lọc `udp.DstPort == 15051`, Drop 15%, Start; A phát 20–40 thông báo; Stop. (Hoặc `python scripts\tools\loss_sender.py --unicast-to 100.x.B:15051 --count 40 --interval 0.1 --loss 15 --seed 5`.) Trên B gõ `/list`. | Bảng từng kênh Nhận/Mất/Trùng + tỉ lệ mất thực tế = (gửi − nhận)/gửi; ảnh Clumsy + `/list`; lưu ý gói mất ở seq cuối không phát hiện được |
+| TTL/loopback | **Không demo được qua Tailscale unicast** (chỉ có ý nghĩa với multicast). Quay riêng ở LAN · Multicast theo mục 1 (TC07) nếu có 2 máy cùng LAN, hoặc dùng kết quả LAN trong `logs/`; ghi rõ trong báo cáo. | Ảnh Wireshark LAN + bảng quan sát 4 trường hợp |
+
+> Nếu cần chứng minh DISCOVER trả về nhiều nguồn: mở tạm thêm 1 Sender phụ ở cổng `15060` (không thuộc kịch bản chính 1 Server + 2 Client).
 
 ### 3.4. Câu hỏi băng thông — nói đúng khi demo Tailscale
 
 - Ở LAN multicast: Sender gửi 1 bản/kênh, tổng byte không đổi khi thêm máy nhận (TC10: 60 gói / 8.160 byte cho cả 1 và 3 máy).
-- Ở Tailscale unicast: Sender gửi riêng cho từng đích, nên tổng byte tăng tuyến tính theo số đích (ví dụ 4 đích = 4 × 3 × 136 byte/thông báo). Đây là minh chứng cho câu hỏi so sánh multicast với unicast; ghi cả hai số liệu vào báo cáo.
+- Ở Tailscale unicast với 1 Server + 2 Client: A gửi riêng cho 3 đích (`B:15050`, `B:15051`, `C:15050`), nên mỗi thông báo là 3 kênh × 3 đích = 9 gói (9 × cỡ gói byte). Thêm đích thì tổng byte tăng tuyến tính theo số đích — đây là minh chứng cho câu hỏi so sánh multicast với unicast. Ghi cả hai số liệu vào báo cáo.
